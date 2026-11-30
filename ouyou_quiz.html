@@ -1141,6 +1141,56 @@ input:checked + .toggle-slider::before {
               background var(--duration-base) var(--ease-standard);
 }
 .btn-sns:hover { border-color: var(--hairline-gold); background: var(--gold-softer); }
+/* 流入はnoteとXが多いので、まだ知られていないインスタだけ前に出す */
+.btn-sns.btn-insta {
+  flex: 1 1 100%;
+  border-color: var(--hairline-gold);
+  background: var(--gold-softer);
+  color: var(--gold);
+  font-weight: 700;
+}
+.btn-sns.btn-insta:hover { background: var(--gold-soft); }
+/* ── 解き終えた人にだけ出すインスタの案内（画面の真ん中・小さめ） ── */
+.insta-popup{
+  position: fixed; inset: 0; z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .26s ease;
+}
+.insta-popup.show{ opacity: 1; pointer-events: auto; }
+.ip-backdrop{ position: absolute; inset: 0; background: rgba(5,8,13,.72); }
+.ip-card{
+  position: relative;
+  width: 320px; max-width: calc(100vw - 40px);
+  padding: 26px 24px 24px;
+  background: linear-gradient(145deg, rgba(25,31,42,.99), rgba(18,23,32,.99));
+  border: 1px solid var(--hairline-gold); border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  text-align: center;
+  transform: translateY(10px) scale(.97);
+  transition: transform .26s ease;
+}
+.insta-popup.show .ip-card{ transform: none; }
+.ip-close{
+  position: absolute; top: 6px; right: 8px;
+  background: none; border: 0; color: var(--text-3);
+  font-size: 22px; line-height: 1; cursor: pointer; padding: 6px 9px;
+}
+.ip-close:hover{ color: var(--text-1); }
+.ip-head{ display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; color: var(--gold); }
+.ip-eyebrow{ font-family: var(--font-number); font-size: 12.5px; letter-spacing: .14em; }
+.ip-txt{ font-size: 13.5px; line-height: 1.85; color: var(--text-2); margin: 0 0 18px; }
+.ip-btn{
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 13px 16px;
+  border: 1px solid var(--hairline-gold); border-radius: 999px;
+  background: var(--gold-softer); color: var(--gold);
+  font-weight: 700; font-size: 14px; text-decoration: none;
+}
+.ip-btn:hover{ background: var(--gold-soft); }
+@media (max-width: 600px){
+  .ip-card{ width: auto; max-width: none; margin: 0 16px; padding: 24px 20px 22px; }
+}
 .btn-sns svg { flex: 0 0 auto; }
 
 /* Nickname card */
@@ -1708,21 +1758,28 @@ body{background:radial-gradient(900px 520px at 88% -8%,rgba(122,163,196,.10),tra
 
     <!-- SNSフォロー導線（クイズを解き終えた直後がいちばん動いてもらいやすい） -->
     <div class="sns-card">
-      <div class="section-label">とーるをフォローする</div>
-      <p class="sns-lead">行動経済学とマーケティングの話を、ふだんはこちらで発信しています。</p>
+      <div class="section-label">とーるの発信</div>
+      <p class="sns-lead">ビジネスや心理の話をしております。</p>
       <div class="sns-row">
-        <a class="btn-sns" href="https://www.instagram.com/tooru_lab" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        <a class="btn-sns btn-insta" href="https://www.instagram.com/tooru_bias" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="5"/>
             <circle cx="12" cy="12" r="4"/>
             <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>
-          </svg>Instagram
+          </svg>Instagram ＠tooru_bias
         </a>
         <a class="btn-sns" href="https://x.com/LMeta321" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
             <path d="M17.53 3H20.5l-6.49 7.41L21.75 21h-5.98l-4.68-6.12L5.7 21H2.72l6.94-7.93L2.25 3h6.13l4.23 5.59L17.53 3Zm-1.05 16.2h1.65L7.6 4.71H5.83l10.65 14.49Z"/>
           </svg>X（旧Twitter）
+        </a>
+        <a class="btn-sns" href="https://columns.l-mine.com/columns/index.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5Z"/>
+            <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5Z"/>
+          </svg>コラムを読む
         </a>
       </div>
     </div>
@@ -1753,6 +1810,25 @@ body{background:radial-gradient(900px 520px at 88% -8%,rgba(122,163,196,.10),tra
     </div>
   </section>
 </main>
+
+<!-- 解き終えた人にだけ一度出す案内。閉じたらしばらく出さない -->
+<div id="insta-popup" class="insta-popup" aria-hidden="true">
+  <div class="ip-backdrop" id="ip-backdrop"></div>
+  <div class="ip-card" role="dialog" aria-label="インスタグラムのご案内">
+    <button type="button" class="ip-close" id="ip-close" aria-label="閉じる">&times;</button>
+    <div class="ip-head">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>
+      </svg>
+      <div class="ip-eyebrow">INSTAGRAM</div>
+    </div>
+    <p class="ip-txt">ビジネスや心理の話をしております。</p>
+    <a class="ip-btn" href="https://www.instagram.com/tooru_bias" target="_blank" rel="noopener">＠tooru_bias をフォローする</a>
+  </div>
+</div>
 
 <footer class="site-footer">
   <p class="footer-nav"><a href="https://columns.l-mine.com/columns/index.html">行動経済学のコラムを読む →</a></p>
@@ -3626,6 +3702,7 @@ function showResult(){
   document.getElementById('ranking-card').style.display='block';
   loadRanking();
   window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(showInstaPopup, 4000);
 }
 // ─── SHARE ──────────────────────────────────────────────────
 function shareX(){
@@ -3703,6 +3780,40 @@ function currentLevelLabel(){
 }
 // 表示前に数値へ寄せる（想定外の値が保存されていても表示が壊れないように）
 function safeNum(v){ const n=Number(v); return Number.isFinite(n)?n:0; }
+// ── インスタの案内。結果画面まで来た人にだけ、1回だけ出す ──
+const INSTA_POPUP_KEY='quizInstaPopupClosedAt';
+const INSTA_POPUP_DAYS=30;
+let instaPopupShown=false;
+function instaPopupSuppressed(){
+  try{
+    const t=Number(localStorage.getItem(INSTA_POPUP_KEY)||0);
+    return !!t && (Date.now()-t) < INSTA_POPUP_DAYS*86400000;
+  }catch(e){ return false; }   // localStorageが使えない環境でも動く
+}
+function showInstaPopup(){
+  if(instaPopupShown || instaPopupSuppressed()) return;
+  const el=document.getElementById('insta-popup');
+  if(!el) return;
+  instaPopupShown=true;
+  el.setAttribute('aria-hidden','false');
+  el.classList.add('show');
+}
+function closeInstaPopup(){
+  const el=document.getElementById('insta-popup');
+  if(!el) return;
+  el.classList.remove('show');
+  el.setAttribute('aria-hidden','true');
+  try{ localStorage.setItem(INSTA_POPUP_KEY, String(Date.now())); }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', ()=>{
+  const b=document.getElementById('ip-close');
+  if(b) b.addEventListener('click', closeInstaPopup);
+  const bd=document.getElementById('ip-backdrop');
+  if(bd) bd.addEventListener('click', closeInstaPopup);   // 背景を押しても閉じる
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeInstaPopup(); });
+  const a=document.querySelector('#insta-popup .ip-btn');
+  if(a) a.addEventListener('click', closeInstaPopup);   // 踏んだらもう出さない
+});
 // 記録した日付。Firestoreのタイムスタンプ以外が入っていても落ちないようにする
 function formatDate(ts){
   try{
