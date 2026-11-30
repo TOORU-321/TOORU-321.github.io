@@ -258,17 +258,15 @@ body:not(.lp) .dock{display:none}
   transform:translate(-50%,-50%);border-radius:50%;background:var(--paper);border:2px solid var(--c);
   transition:background .18s,box-shadow .18s,transform .18s}
 .opts li:nth-child(1){--d:20px;--c:var(--a)}
-.opts li:nth-child(2){--d:14px;--c:#cba978}
-.opts li:nth-child(3){--d:10px;--c:#b9bfb4}
-.opts li:nth-child(4){--d:14px;--c:#86adb1}
-.opts li:nth-child(5){--d:20px;--c:var(--b)}
+.opts li:nth-child(2){--d:10px;--c:#b9bfb4}
+.opts li:nth-child(3){--d:20px;--c:var(--b)}
 .opts li.on:before{background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent);
   transform:translate(-50%,-50%) scale(1.12)}
 .opts button{display:block;width:100%;text-align:left;
   background:var(--card);border:1px solid var(--line);border-radius:5px;
   padding:14px 17px;line-height:1.6;font-size:.96rem;
   transition:border-color .16s,background .16s,transform .1s,box-shadow .16s}
-.opts li:nth-child(1) button,.opts li:nth-child(5) button{padding-top:17px;padding-bottom:17px;font-weight:500}
+.opts li:nth-child(1) button,.opts li:nth-child(3) button{padding-top:17px;padding-bottom:17px;font-weight:500;line-height:1.6}
 .opts button:hover{border-color:var(--c);background:#fff;box-shadow:0 8px 16px -12px #233631}
 .opts button:active{transform:scale(.99)}
 .opts li.on button{border-color:var(--c);background:#fff;box-shadow:0 0 0 1px var(--c) inset}
@@ -598,8 +596,8 @@ footer a{text-underline-offset:4px}
         <p class="ty">ラポール型</p>
         <div class="meter">
           <div class="labs"><span>ラポール</span><span>シグナル</span></div>
-          <div class="track"><i class="ia" data-w="62.5"></i><i class="ib" data-w="37.5"></i></div>
-          <div class="nums"><span><b>62.5</b>%</span><span><b>37.5</b>%</span></div>
+          <div class="track"><i class="ia" data-w="65"></i><i class="ib" data-w="35"></i></div>
+          <div class="nums"><span><b>65</b>%</span><span><b>35</b>%</span></div>
         </div>
       </div>
     </div>
@@ -707,30 +705,33 @@ footer a{text-underline-offset:4px}
 "use strict";
 
 /* ══════════════════════════════════════════
-   設問　10問・5択
-   score: 左（A＝ラポール）を -2、右（B＝シグナル）を +2
+   設問　10問・3択（2026-11-30 作り直し）
+   score: 上（A＝ラポール）を -2、まんなかを 0、下（B＝シグナル）を +2
+   ・まだ事業をはじめていない人も答えられるように、ふだんの場面と「心の声」で聞く
+   ・「どちらかといえば」の段は無くした（同じ文が2回ならんで、選びにくかったため）
    ══════════════════════════════════════════ */
+var MID = "どっちもある／まだわからない";
 var QS = [
-  { q:"自分の良さが伝わるのは、どっち？",
-    a:"話しはじめてから", b:"見てもらった時点で" },
-  { q:"問い合わせが来るのは、たいてい？",
-    a:"知り合い・紹介から", b:"投稿を見た、知らない人から" },
-  { q:"しんどいのは、どっち？",
-    a:"人が集まらない", b:"人は来るのに、売れない" },
-  { q:"自分のことを語るのは？",
-    a:"わりと平気。むしろ話したい", b:"できれば避けたい。商品の話がしたい" },
-  { q:"いい反応が返ってくるのは？",
-    a:"直接しゃべったとき", b:"出したものを見てもらったとき" },
-  { q:"作るのが苦じゃないのは？",
-    a:"その場で話す言葉", b:"あとに残るコンテンツ" },
-  { q:"決まるときの、決まり方は？",
-    a:"話しているうちに、なんとなく", b:"見て、納得して、そのまま" },
-  { q:"いまの形に近いのは？",
-    a:"少ない人数・単価は高め", b:"多い人数・単価はほどほど" },
-  { q:"「個別に話しませんか」と言われたら？",
-    a:"そのほうが早い", b:"できれば手短に済ませたい" },
-  { q:"いま伸ばすなら、どっちをやりたい？",
-    a:"会って話す機会を増やす", b:"仕組みを整えて、放っておいても売れるように" }
+  { q:"友だちに、おすすめのお店を<br>教えるなら？",
+    a:"「今度いっしょに行こうよ！」と誘う", b:"写真とURLを送って「ここ、いいよ」" },
+  { q:"はじめての人ばかりの<br>集まりに行ったら？",
+    a:"帰るころには、<br>何人かと仲よくなっている", b:"正直つかれる。あとでSNSを<br>見てもらうほうがラク" },
+  { q:"自分の良さが伝わるのは？",
+    a:"会って話せば、<br>だいたいわかってもらえる", b:"書いたもの・作ったものを<br>見てもらうほうが伝わる" },
+  { q:"言われてうれしいのは？",
+    a:"「話したら元気が出ました」<br>「あなたにお願いしたい」", b:"「あの投稿、保存しました」<br>「これ、わかりやすい！」" },
+  { q:"投稿や文章を<br>作っているときは？",
+    a:"手が止まる。<br>しゃべったら3分なのに……", b:"わりと好き。<br>気づいたら時間がたっている" },
+  { q:"電話と、文章のやりとり。<br>ラクなのは？",
+    a:"電話。話したほうが早い", b:"文章。自分のペースで返したい" },
+  { q:"聞いて「なんか違う……」と<br>感じるのは？",
+    a:"「毎日投稿しましょう」<br>「まずフォロワーを増やしましょう」", b:"「まず会いましょう」<br>「一人ひとりにDMしましょう」" },
+  { q:"1対1で話すことになったら？",
+    a:"むしろ本番。ここからが得意", b:"緊張する。できれば、<br>話す前に決めておいてほしい" },
+  { q:"いま、いちばん<br>引っかかっているのは？",
+    a:"そもそも、人に<br>見つけてもらえる気がしない", b:"見てはもらえても、<br>申し込みにつながる気がしない" },
+  { q:"理想に近いのは？",
+    a:"人数は少なくていい。<br>一人ひとりと濃く関わりたい", b:"たくさんの人に届けたい。<br>寝ているあいだも売れてほしい" }
 ];
 
 /* ══════════════════════════════════════════
@@ -804,9 +805,7 @@ function render(){
   var item = QS[i];
   var opt = [
     { t:item.a, s:-2, sub:"" },
-    { t:item.a, s:-1, sub:"どちらかといえば" },
-    { t:"どちらとも言えない", s:0, sub:"", mid:true },
-    { t:item.b, s:1, sub:"どちらかといえば" },
+    { t:MID, s:0, sub:"", mid:true },
     { t:item.b, s:2, sub:"" }
   ];
   var h = '<span class="wm" aria-hidden="true">' + two(i+1) + '</span>' +
@@ -862,7 +861,8 @@ function finish(){
   // sum ∈ [-20,+20]　マイナス＝ラポール寄り
   var bPct = Math.round(((sum + 20) / 40) * 1000) / 10;   // 小数1桁
   var aPct = Math.round((100 - bPct) * 10) / 10;
-  var key = (aPct >= 55) ? "rapport" : (aPct <= 45) ? "signal" : "both";
+  // 3択にしたので、答えは5％きざみで動く。6対4まで（40〜60％）は「両利き型」、7対3からタイプを分ける
+  var key = (aPct > 60) ? "rapport" : (aPct < 40) ? "signal" : "both";
   var T = TYPES[key];
 
   $("rEn").textContent      = T.en;

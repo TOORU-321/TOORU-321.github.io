@@ -2223,7 +2223,7 @@ const platLabel    = { vimeo:"Vimeo", youtube:"YouTube", drive:"動画", cloudfl
 // スプシに貼るURLがフル形式なら各動画から自動取得するので、これは「UIDだけ貼った時」の予備。
 const CF_SUB       = "640z7yea5jqzy33p";
 function cfBase(v){ const s = (v && v.sub) || CF_SUB; return s ? ("https://customer-" + s + ".cloudflarestream.com") : "https://iframe.videodelivery.net"; }
-const APP_VERSION  = "1.6.2";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
+const APP_VERSION  = "1.6.3";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
 
 /* ===== ランク（積み上げ式）：上位は下位の動画も視聴可 ===== */
 const RANK = { guest:0, free:1, plus:2, support:3 };
@@ -2408,24 +2408,45 @@ function fetchJsonRetry(url, opts, timeoutMs, tries){
     var q = new URLSearchParams(location.search);
     var t = (q.get("t") || "").trim();
     if(!/^[a-z2-9]{32}$/.test(t)) return;
+    var wantPw = (q.get("pw") === "1");   // メールの「パスワードを決める」ボタンから来たとき
     // URLから消す（この時点で消す＝再読み込みでも二度と出ない）
     try{
-      var u = new URL(location.href); u.searchParams.delete("t");
+      var u = new URL(location.href); u.searchParams.delete("t"); u.searchParams.delete("pw");
       history.replaceState(null, "", u.pathname + u.search + u.hash);
     }catch(_e){}
+    // 照会が返るまでの数秒、入口の画面（ログインの選択）を見せない（2026-11-29）
+    try{ showAuthLoading("あなたの動画を準備しています…"); }catch(_e){}
+    var done = function(){ try{ hideAuthLoading(); }catch(_e){} };
+    var fail = function(){
+      done();
+      try{
+        showToast("リンクを確認できませんでした。メールのボタンを、もう一度押してみてください。");
+        clearTimeout(_toastTimer);   // 読み切れる長さだけ出しておく（ふつうの案内は2秒弱で消える）
+        _toastTimer = setTimeout(function(){ document.getElementById("toast").classList.remove("show"); }, 6000);
+      }catch(_e){}
+    };
     var send = function(tries){
       fetch(GAS_URL + "?action=type_check&t=" + encodeURIComponent(t) + "&_=" + Date.now())
         .then(function(r){ return r.json(); })
         .then(function(res){
           if(res && res.ok && res.email && res.type){
             try{
-              // すでにパスワードを決めて入っている人は、そちらを優先（降格させない）
-              if(typeof SESSION !== "undefined" && SESSION && SESSION.email && !SESSION.tokenMode) return;
-              applyTokenAndEnter(res.email, res.type, res.name || "");
+              if(typeof SESSION !== "undefined" && SESSION && SESSION.email && !SESSION.tokenMode){
+                // すでにパスワードを決めて入っている人は、そちらを優先（降格させない）。
+                // 同じ人なら、その人の動画をそのまま開く
+                applyTypeForMember_(res.email, res.type);
+              } else {
+                applyTokenAndEnter(res.email, res.type, res.name || "");
+                if(wantPw) setTimeout(function(){ openRegisterWithEmail(res.email); }, 400);
+              }
             }catch(_x){}
-          } else if(tries > 0){ setTimeout(function(){ send(tries - 1); }, 1500); }
+            done();
+          }
+          else if(res && res.ok === false && (res.error === "not_found" || res.error === "bad_token")) fail();   // 待っても変わらない
+          else if(tries > 0){ setTimeout(function(){ send(tries - 1); }, 1500); }
+          else fail();
         })
-        .catch(function(){ if(tries > 0){ setTimeout(function(){ send(tries - 1); }, 1500); } });
+        .catch(function(){ if(tries > 0){ setTimeout(function(){ send(tries - 1); }, 1500); } else fail(); });
     };
     send(2);
   }catch(_e){}
@@ -2477,7 +2498,12 @@ function renderAcctMenu(){
   if(email) email.textContent = (SESSION && SESSION.email) ? SESSION.email : (member ? "LINE連携でログイン中" : "ゲストとして閲覧中");
   if(status){ var _lbl = accountStatusLabel(); if(SESSION && SESSION.lineuid) _lbl += "　🟢LINE連携"; status.textContent = _lbl; status.hidden = !member; }
   let html = "";
-  if(member){
+  const tokenOnly = !!(SESSION && SESSION.tokenMode);   // 診断メールから入っただけの人（パスワード未設定）
+  if(tokenOnly){
+    html += `<button class="acct-item acct-join" data-act="setpw"><span class="ai-ico">🔑</span>パスワードを決める（無料）</button>`;
+    html += `<button class="acct-item" data-act="login"><span class="ai-ico">🔓</span>ログイン（登録済みの方）</button>`;
+    html += `<button class="acct-item" data-act="exit"><span class="ai-ico">🚪</span>退室（トップへ戻る）</button>`;
+  } else if(member){
     html += `<button class="acct-item" data-act="mypage"><span class="ai-ico">👤</span>マイページ</button>`;
     html += `<button class="acct-item" data-act="taskalarm"><span class="ai-ico">⏰</span>タスクアラーム</button>`;
     if(isVip()) html += `<button class="acct-item acct-vip" data-act="taskapp"><span class="ai-ico">🗂️</span>タスク管理アプリ<span class="acct-badge">VIP</span></button>`;
@@ -2737,7 +2763,8 @@ function initEntry(){
   if(isMember && SESSION.email){ try{ fetch(GAS_URL, { method:"POST", body:new URLSearchParams({ action:"touch_login", email:SESSION.email }) }); }catch(_e){} }
   if(isMember || isGuest){
     enterLibrary(false);   // 自動再開時も初期画面は「お知らせ」（動画演出なし）。メンテ確認はenterLibrary内で裏通信。
-    openNews();
+    if(SESSION && SESSION.tokenMode){ try{ showTokenBar(); }catch(_e){} }   // 診断メールから来た人は、自分の動画へ（loadCoursesで開く）
+    else openNews();
   } else {
     // 未ログインの入口画面はHTML初期状態のまま既に表示済み。メンテ確認だけ裏で行い、オンの時だけ差し替える。
     checkMaintenance().then(function(){ if(MAINTENANCE_ON && !isAdmin()) showMaintenanceScreen(); });
@@ -3115,6 +3142,16 @@ function setLockScreen(v, course){
     return;
   }
 
+  // ★診断メールから入っただけの人には、加入・購入のご案内より先に、パスワードを決めてもらう
+  if(SESSION && SESSION.tokenMode){
+    t.textContent = (need <= RANK.plus) ? "エルラボ＋メンバー向けの動画です" : "購入された方向けの動画です";
+    d.textContent = "くわしいご案内は、アプリに登録するとご覧いただけます。メールアドレスは確認できています。パスワードを決めるだけです（無料）。";
+    b.textContent = "パスワードを決める →";
+    b.setAttribute("href", "#");
+    b.onclick = (ev) => { ev.preventDefault(); openRegisterWithEmail(SESSION.email); };
+    return;
+  }
+
   // ② サブスク限定 → エルラボ＋加入LPへ（ログイン中はメールを引き継ぐ）
   if(need <= RANK.plus){
     t.textContent = "エルラボ＋の加入が必要です";
@@ -3227,9 +3264,11 @@ function applyTokenAndEnter(email, type, name){
     tags: ["type_" + type], active:false, subActive:false,
     registered:false, tokenMode:true, tokenType:type, tokenAt:Date.now(), via:"type"
   });
-  try{ enterLibrary(true); }catch(_e){}
+  try{ enterLibrary(false); }catch(_e){}   // オープニングは流さない（メールの「動画を見る」から、まっすぐ動画へ）
   try{ render(); }catch(_e){}
   try{ showTokenBar(); }catch(_e){}
+  try{ closeNews(); }catch(_e){}
+  try{ openTypeVideo_(type); }catch(_e){}   // ★その人の1本をそのまま開く（2026-11-29）
 }
 // 期限切れのトークン入場は、ふつうの未ログイン状態に戻す
 function tokenSessionExpired_(){
@@ -3250,12 +3289,77 @@ function showTokenBar(){
     + "background:rgba(28,41,40,.96);backdrop-filter:blur(8px);border-top:1px solid rgba(227,195,129,.3);"
     + "color:#e9ece4;font-size:12.5px;line-height:1.7";
   document.body.appendChild(bar);
+  placeTokenBar_();
+  if(!showTokenBar._rs){ showTokenBar._rs = true; window.addEventListener("resize", placeTokenBar_); }
   const btn = document.getElementById("tokenBarBtn");
   btn.style.cssText = "border:0;border-radius:999px;padding:8px 18px;font-size:12.5px;font-weight:700;"
     + "background:linear-gradient(135deg,#e8c880,#caa75f);color:#1c1a14;cursor:pointer";
   btn.onclick = function(){ openRegisterWithEmail(SESSION && SESSION.email); };
 }
 function hideTokenBar(){ const b = document.getElementById("tokenBar"); if(b) b.remove(); }
+/* ===== 診断メールから来た人を、その人の1本へ（2026-11-29） =====
+ * 動画スプシで 種別「タグ限定」・必要タグ type_rapport / type_signal / type_both の行が、その人の動画。
+ * まだ登録されていないときは何もしない（いつもの一覧のまま）。 */
+function findTypeVideo_(type){
+  const tag = "type_" + type;
+  for(let ci = 0; ci < COURSES.length; ci++){
+    const vids = COURSES[ci].videos || [];
+    for(let vi = 0; vi < vids.length; vi++){
+      const v = vids[vi];
+      if(v && v.tagOnly && v.requiredTag === tag && !isUpcoming(v) && !isExpired(v)) return { ci:ci, vi:vi };
+    }
+  }
+  return null;
+}
+let _typeOpenWait = "";   // 動画の一覧がまだ届いていないとき、あとで開くタイプを覚えておく
+function openTypeVideo_(type){
+  type = type || _typeOpenWait || (SESSION && SESSION.tokenType) || "";
+  if(!type) return false;
+  if(!COURSES.length){ _typeOpenWait = type; return false; }   // 一覧が届いたら loadCourses から呼び直す
+  _typeOpenWait = "";
+  const hit = findTypeVideo_(type);
+  if(!hit || !videoAccessible(COURSES[hit.ci].videos[hit.vi])) return false;
+  select(hit.ci, hit.vi);
+  closeDrawer();
+  setTimeout(scrollToPlayer, 80);
+  return true;
+}
+// すでにパスワードを決めて入っている人が、診断メールのボタンから来たとき。
+// 同じメールアドレスのときだけ、その人のタイプの動画を開く（名簿にはもうタグが入っている）
+function applyTypeForMember_(email, type){
+  if(!SESSION || !SESSION.email) return;
+  if(String(SESSION.email).toLowerCase() !== String(email).toLowerCase()) return;   // 別の人あてのリンク → 何もしない
+  const tags = (SESSION.tags || []).filter(function(x){ return String(x).indexOf("type_") !== 0; });
+  tags.push("type_" + type);
+  saveSession(Object.assign({}, SESSION, { tags: tags }));
+  try{ closeNews(); }catch(_e){}
+  try{ render(); }catch(_e){}
+  openTypeVideo_(type);
+}
+// 診断メールから入っただけの人（パスワード未設定）が、加入・購入へ進もうとしたとき。
+// パスワードが無いまま決済すると「払ったのに見られない」になるので、先に決めてもらう
+function tokenNeedsPw_(){
+  if(!(SESSION && SESSION.tokenMode)) return false;
+  try{ showToast("先に、パスワードを決めてください（無料）。"); }catch(_e){}
+  openRegisterWithEmail(SESSION.email);
+  return true;
+}
+// スマホでは画面の下にメニューがある。帯がその裏に隠れないよう、メニューの上に置く
+function placeTokenBar_(){
+  const bar = document.getElementById("tokenBar"); if(!bar) return;
+  let off = 0;
+  try{
+    const nav = document.querySelector(".bottom-nav");
+    if(nav){
+      // メニューはスクロールで少し上下に動くので、いまの位置ではなく「高さ＋下からの距離」で決める
+      const cs = getComputedStyle(nav);
+      if(cs.display !== "none" && cs.position === "fixed" && nav.offsetHeight > 0){
+        off = Math.max(0, Math.round(nav.offsetHeight + (parseFloat(cs.bottom) || 0)));
+      }
+    }
+  }catch(_e){}
+  bar.style.bottom = off + "px";
+}
 // 登録画面を、メール欄を埋めた状態で開く
 function openRegisterWithEmail(em){
   openRegister();
@@ -3303,7 +3407,11 @@ async function refreshSession(force){
     let name = res.name || SESSION.name;
     try{ const ln = localStorage.getItem("lmine_name:" + SESSION.email); if(ln) name = ln; }catch(_e){}
     const before = JSON.stringify({ t:(SESSION.tags||[]), a:!!SESSION.active, s:!!SESSION.subActive });
-    saveSession(Object.assign({}, SESSION, { name, tags: res.tags||[], active: !!res.active, subActive: !!res.subActive, mailBlocked: !!res.mailBlocked }));
+    // ★診断メールから入っただけの人には、名簿のほかのタグ（購入した講座など）を渡さない。
+    //   メールのリンクは人に転送されることがあるので、タイプの動画より先は開けないようにする
+    const _tk = !!SESSION.tokenMode;
+    const _tags = _tk ? (res.tags||[]).filter(function(x){ return String(x).indexOf("type_") === 0; }) : (res.tags||[]);
+    saveSession(Object.assign({}, SESSION, { name, tags: _tags, active: _tk ? false : !!res.active, subActive: _tk ? false : !!res.subActive, mailBlocked: !!res.mailBlocked }));
     const after = JSON.stringify({ t:(SESSION.tags||[]), a:!!SESSION.active, s:!!SESSION.subActive });
     if(before !== after){   // 権限が変わったときだけ再描画（加入直後の自動解放など）
       render();
@@ -3416,6 +3524,7 @@ document.getElementById("acctBody").addEventListener("click", (e) => {
   else if(act === "logout") logout();
   else if(act === "login") openLogin();
   else if(act === "register") openRegister();
+  else if(act === "setpw") openRegisterWithEmail(SESSION && SESSION.email);
   else if(act === "site") location.href = "https://columns.l-mine.com/";
   else if(act === "exit"){ if(confirm("トップ画面に戻りますか？")){ localStorage.removeItem(GUEST_KEY); exitToEntry(); } }
 });
@@ -3653,6 +3762,7 @@ function renderColumnBody(text){
 function isVip(){ return hasTag("vip"); }
 // エルラボ＋加入LPへ。ログインメールを引き継ぎ、決済メール＝ログインメールで揃える（視聴権が確実に反映）。
 function openSubJoin(){
+  if(tokenNeedsPw_()) return;
   const base = "https://columns.l-mine.com/elabo-plus-join.html";
   const url = (SESSION && SESSION.email) ? (base + "?email=" + encodeURIComponent(SESSION.email)) : base;
   window.location.href = url;
@@ -3666,6 +3776,7 @@ const COURSE_LP = {
 };
 // 講座の販売LPへ（ログインメールを引き継ぐ＝決済メールが揃い、購入後に自動解放）
 function openCourseLP(path){
+  if(tokenNeedsPw_()) return;
   // フルURL（http〜）ならそのまま、ファイル名だけなら自ドメインに付ける
   const base = /^https?:\/\//i.test(path) ? path : ("https://columns.l-mine.com/" + path);
   const url = (SESSION && SESSION.email)
@@ -3675,6 +3786,7 @@ function openCourseLP(path){
 }
 // 直接決済リンク（Stripe決済リンク等）へ。ログインメールを引き継いで購入後に自動解放。
 function openCourseBuy(url){
+  if(tokenNeedsPw_()) return;
   let u = String(url || "").trim();
   if(!u) return;
   if(SESSION && SESSION.email){
@@ -3685,6 +3797,7 @@ function openCourseBuy(url){
 }
 // 価格IDから汎用決済ページ buy.html へ（ログインメール・価格・コース名・戻り先を引き継ぐ）
 function openCourseCheckout(course){
+  if(tokenNeedsPw_()) return;
   if(!course || !course.priceId) return;
   const mode = /サブスク|月額|継続|subscription/i.test(course.saleKind || "") ? "subscription" : "payment";
   const amount = String(course.price || course.priceBase || "").replace(/[^\d]/g, "");
@@ -4767,6 +4880,8 @@ async function loadCourses(){
   render();
   // 起動時も「今すぐ見られる動画」を初期表示に（逆順コースは最新から）
   select(0, firstShowIndex(COURSES[0]));
+  // 診断メールから来た人は、一覧の先頭ではなく、その人の1本を開く
+  try{ if(_typeOpenWait || (SESSION && SESSION.tokenMode)) openTypeVideo_(_typeOpenWait); }catch(_e){}
   refreshSession(true);   // 起動時：会員情報を名簿と再照合（加入直後の自動解放）
 }
 // アプリに戻ってきたとき（LP/決済から復帰など）も再照合して自動解放
@@ -5059,6 +5174,7 @@ function scheduleWatchOffer(){
   cancelWatchOffer();
   const rank = currentRank();
   if(rank >= RANK.plus) return;      // サブスク会員以上には出さない
+  if(SESSION && SESSION.tokenMode) return;   // 診断メールの人は下の帯で案内している。動画の途中では出さない
   if(offerShownToday()) return;      // 1日1回だけ
   if(document.getElementById("offerModal").classList.contains("show")) return;
   _offerTimer = setTimeout(function(){ if(!offerShownToday()) showWatchOffer(rank); }, OFFER_DELAY_MS);

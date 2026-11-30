@@ -25,6 +25,15 @@
   function snoozed(id){ try{ var v = localStorage.getItem("newspop_"+id); return v && Number(v) > Date.now(); }catch(e){ return false; } }
   function snooze(id){ try{ localStorage.setItem("newspop_"+id, String(Date.now() + CONFIG.snoozeDays*864e5)); }catch(e){} }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  // 診断メールのリンクからアプリに入って、自分あての動画を見ている人には出さない
+  // （動画を見はじめて15秒で、別の案内がかぶさってしまうため。2026-11-29）
+  function tokenGuestInApp(){
+    try{
+      if(location.pathname.indexOf("/app/") !== 0) return false;
+      var s = JSON.parse(localStorage.getItem("lmine_member") || "null");
+      return !!(s && s.tokenMode);
+    }catch(e){ return false; }
+  }
 
   // Googleドライブの共有URL等 → 直接表示できる画像URLへ
   function toImg(u){
@@ -106,7 +115,7 @@
           if(n && n.pub !== false && isOn(n.pop)){ item = n; break; }   // newsListは新しい順
         }
         if(!item || snoozed(item.id)) return;
-        setTimeout(function(){ show(item); }, CONFIG.showAfterSec * 1000);
+        setTimeout(function(){ if(tokenGuestInApp()) return; show(item); }, CONFIG.showAfterSec * 1000);
       })
       .catch(function(){});
   }catch(e){}
