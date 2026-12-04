@@ -1256,6 +1256,21 @@ a{text-decoration:none}
 .vsupp a{color:#e0c685;border-bottom:1px solid rgba(227,195,129,.4);word-break:break-all}
 .vsupp a.trial-cta{display:inline-block;margin-top:12px;padding:11px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#e6c47f,#caa75f);color:#1c1a14;font-weight:800;font-size:13.5px;letter-spacing:.04em;text-decoration:none;word-break:normal;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .vsupp a.trial-cta:hover{filter:brightness(1.06)}
+/* 診断の動画の説明＝読みもの（2026-12-04）。字を大きく、行と段落のあいだを広く */
+.vsupp.vsupp-read{margin-top:6px;padding-top:22px;border-top:0;max-width:38em;font-size:15px;line-height:2.1;letter-spacing:.04em;color:#ddd8cc;word-break:normal;word-break:auto-phrase;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty}
+.vsupp-read .rd-p{margin:0 0 1.7em}
+.vsupp-read > :last-child{margin-bottom:0}
+.vsupp-read .rd-c{display:inline-block}
+.vsupp-read .rd-h{margin:2.7em 0 1em;padding-left:.9em;border-left:2px solid var(--gold-2);font-family:var(--mincho);font-weight:700;font-size:16px;line-height:1.6;letter-spacing:.1em;color:#ecd7aa}
+.vsupp-read > .rd-h:first-child{margin-top:0}
+.vsupp-read .rd-ol{list-style:none;margin:0 0 1.9em;padding:0;border-top:1px solid var(--line-2)}
+.vsupp-read .rd-ol li{display:flex;gap:.8em;align-items:baseline;padding:.75em .2em;border-bottom:1px solid var(--line-2);line-height:1.8}
+.vsupp-read .rd-n{flex:none;font-family:var(--mincho);font-size:1.1em;color:var(--gold-2)}
+.vsupp-read .rd-t{color:#f1ede2}
+.vsupp-read .rd-hr{width:2.6em;height:1px;margin:2.8em 0 2em;border:0;background:var(--gold-2);opacity:.55}
+.vsupp-read .rd-hr ~ .rd-p{font-size:.93em;color:#bdb8ac}
+.vsupp-read a.rd-link{display:inline-block;margin-top:.5em;padding-bottom:1px;color:#ecd7aa;border-bottom:1px solid rgba(227,195,129,.55);word-break:normal;letter-spacing:.06em}
+.vsupp-read a.rd-link::after{content:"　→"}
 .vattach{margin-top:20px}
 .vattach[hidden]{display:none}
 .vattach-h{font-family:var(--serif-en);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#d8b870;margin-bottom:12px;display:flex;align-items:center;gap:9px}
@@ -2224,7 +2239,7 @@ const platLabel    = { vimeo:"Vimeo", youtube:"YouTube", drive:"動画", cloudfl
 // スプシに貼るURLがフル形式なら各動画から自動取得するので、これは「UIDだけ貼った時」の予備。
 const CF_SUB       = "640z7yea5jqzy33p";
 function cfBase(v){ const s = (v && v.sub) || CF_SUB; return s ? ("https://customer-" + s + ".cloudflarestream.com") : "https://iframe.videodelivery.net"; }
-const APP_VERSION  = "1.6.5";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
+const APP_VERSION  = "1.6.6";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
 
 /* ===== ランク（積み上げ式）：上位は下位の動画も視聴可 ===== */
 const RANK = { guest:0, free:1, plus:2, support:3 };
@@ -2891,6 +2906,7 @@ function renderTrialSupp_(v){
   const supp = document.getElementById("vsupp");
   let html = v.trialNote ? `<div>${linkify(v.trialNote)}</div>` : "";
   if(v.trialBtnUrl) html += `<a class="trial-cta" href="${escapeHtml(v.trialBtnUrl)}" target="_blank" rel="noopener">${escapeHtml(v.trialBtnText || "続きはこちら →")}</a>`;
+  supp.classList.remove("vsupp-read");
   supp.innerHTML = html; supp.hidden = false;
 }
 function endGuestTrial(v){
@@ -3957,6 +3973,46 @@ function openTaskAlarm(){
 }
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+/* ===== 診断の動画の説明を「読みもの」に組む（2026-12-04 とーる）=====
+ * 動画シートの「補足」欄は、ふつうの文のまま書く。しるしは次の5つだけ
+ *   空の行            … 段落の区切り（上下があく）
+ *   ■ で始まる行      … 小見出し
+ *   ①〜⑳ で始まる行  … 番号つきの項目（1行に ①…②…③… と続けて書いてもよい）
+ *   ― だけの行        … 区切りの線
+ *   ことば｜URL の行  … 「ことば」がリンクになる（URLだけを書いたら、URLがそのままリンク）
+ * 行は、読点「、」のうしろでだけ折れる（スマホの幅でも、文の途中の変な所で切れない） */
+function readLine_(s){
+  const m = s.match(/^(.*?)\s*[|｜]\s*(https?:\/\/\S+)\s*$/);
+  if(m && m[1].trim()) return `<a class="rd-link" href="${escapeHtml(m[2])}" target="_blank" rel="noopener">${escapeHtml(m[1].trim())}</a>`;
+  return s.split(/(https?:\/\/\S+)/).map((part, i) => {
+    if(i % 2) return `<a href="${escapeHtml(part)}" target="_blank" rel="noopener">${escapeHtml(part)}</a>`;
+    return part.split("、").map((c, j, a) => {
+      const t = c + (j < a.length - 1 ? "、" : "");
+      return t ? `<span class="rd-c">${escapeHtml(t)}</span>` : "";
+    }).join("");
+  }).join("");
+}
+function readHtml_(text){
+  const out = [];
+  String(text).replace(/\r\n?/g, "\n").split(/\n[ \t　]*\n/).forEach(block => {
+    let para = [], list = [];
+    const flushP = () => { if(para.length){ out.push(`<p class="rd-p">${para.join("<br>")}</p>`); para = []; } };
+    const flushL = () => { if(list.length){ out.push(`<ol class="rd-ol">${list.join("")}</ol>`); list = []; } };
+    block.split("\n").map(s => s.trim()).filter(Boolean).forEach(l => {
+      if(/^[―ー—─-]+$/.test(l)){ flushP(); flushL(); out.push('<hr class="rd-hr">'); }
+      else if(/^■/.test(l)){ flushP(); flushL(); out.push(`<div class="rd-h">${escapeHtml(l.replace(/^■\s*/, ""))}</div>`); }
+      else if(/^[①-⑳]/.test(l)){
+        flushP();
+        l.split(/(?=[①-⑳])/).map(x => x.trim()).filter(Boolean).forEach(x => {
+          list.push(`<li><span class="rd-n">${x.charAt(0)}</span><span class="rd-t">${readLine_(x.slice(1).trim())}</span></li>`);
+        });
+      }
+      else { flushL(); para.push(readLine_(l)); }
+    });
+    flushP(); flushL();
+  });
+  return out.join("");
+}
 function linkify(s){ return escapeHtml(s).replace(/(https?:\/\/[^\s<]+)/g, u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g,"<br>"); }
 // 添付要素セル → リンクボタン群（1行1件・「ラベル | URL」または URL のみ）
 function renderAttach(text){
@@ -5576,7 +5632,9 @@ function select(ci, vi){
       dm.classList.toggle("is-watched", isWatched);
     })();
     // ② 補足（本文・改行/URLはそのままリンク化）
-    if(v.supp){ supp.innerHTML = linkify(v.supp); supp.hidden = false; } else { supp.innerHTML = ""; supp.hidden = true; }
+    const rd = isTypeVideo_(v);   // 診断の動画の説明は「読みもの」として組む
+    supp.classList.toggle("vsupp-read", !!(rd && v.supp));
+    if(v.supp){ supp.innerHTML = rd ? readHtml_(v.supp) : linkify(v.supp); supp.hidden = false; } else { supp.innerHTML = ""; supp.hidden = true; }
     // ③ 添付要素（ワーク・課題シート等のリンクボタン）
     const attHtml = v.attach ? renderAttach(v.attach) : "";
     if(attHtml){ att.innerHTML = `<div class="vattach-h">添付要素</div><div class="vattach-list">${attHtml}</div>`; att.hidden = false; }
