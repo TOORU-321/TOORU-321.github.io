@@ -63,6 +63,7 @@
 /* ゲスト/無料会員向け：無料ピックアップ */
 .freepick{margin:0 0 20px;padding:16px 14px 14px;border:1px solid rgba(227,195,129,.28);border-radius:14px;background:linear-gradient(145deg,rgba(227,195,129,.10),rgba(227,195,129,.02))}
 .freepick[hidden]{display:none}
+.freepick.fp-below{margin:24px 0 0}
 .freepick .fp-head{margin:0 4px 12px}
 .freepick .fp-ttl{font-family:var(--mincho);font-size:15.5px;font-weight:700;color:#f0d69c;letter-spacing:.03em}
 .freepick .fp-sub{font-size:11.5px;color:#b8b3a3;margin-top:3px}
@@ -2223,7 +2224,7 @@ const platLabel    = { vimeo:"Vimeo", youtube:"YouTube", drive:"動画", cloudfl
 // スプシに貼るURLがフル形式なら各動画から自動取得するので、これは「UIDだけ貼った時」の予備。
 const CF_SUB       = "640z7yea5jqzy33p";
 function cfBase(v){ const s = (v && v.sub) || CF_SUB; return s ? ("https://customer-" + s + ".cloudflarestream.com") : "https://iframe.videodelivery.net"; }
-const APP_VERSION  = "1.6.4";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
+const APP_VERSION  = "1.6.5";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
 
 /* ===== ランク（積み上げ式）：上位は下位の動画も視聴可 ===== */
 const RANK = { guest:0, free:1, plus:2, support:3 };
@@ -2415,8 +2416,9 @@ function fetchJsonRetry(url, opts, timeoutMs, tries){
       history.replaceState(null, "", u.pathname + u.search + u.hash);
     }catch(_e){}
     // 照会が返るまでの数秒、入口の画面（ログインの選択）を見せない（2026-11-29）
+    window.__typeEntry = true;   // 照会している最中は、自動の案内を出さない（typeQuiet_）
     try{ showAuthLoading("あなたの動画を準備しています…"); }catch(_e){}
-    var done = function(){ try{ hideAuthLoading(); }catch(_e){} };
+    var done = function(){ window.__typeEntry = false; try{ hideAuthLoading(); }catch(_e){} };
     var fail = function(){
       done();
       try{
@@ -2783,6 +2785,34 @@ function currentRank(){
  * ・診断を受けていない人は、メンバーでも見られない → 鍵の画面で診断を案内する */
 const TYPE_SHINDAN_URL = "https://columns.l-mine.com/shindan-type/";
 function isTypeVideo_(v){ return !!(v && v.tagOnly && String(v.requiredTag || "").indexOf("type_") === 0); }
+/* ===== 診断の動画を見ているあいだは、自動の案内を出さない（2026-12-02 とーる）=====
+ * 止めるもの：メール配信の再開のご案内／視聴中のオファー／お知らせのポップアップ（news-popup.js）／ライブ開始のポップアップ
+ * 動画から離れたら、いつもどおりに戻る。自分で押して開く案内（鍵の画面のボタンなど）は止めない。
+ * window.__typeEntry … メールのリンク（?t=）を照会している最中のしるし */
+function typeQuiet_(){
+  try{
+    if(window.__typeEntry || _typeOpenWait) return true;
+    if(SESSION && SESSION.tokenMode && !COURSES.length) return true;   // 一覧が届く前（このあと自分の動画が開く）
+    if(curCourse == null) return false;
+    const v = COURSES[curCourse] && COURSES[curCourse].videos[curVideo];
+    return isTypeVideo_(v) && videoAccessible(v);
+  }catch(_e){ return false; }
+}
+window.LMQuiet = typeQuiet_;
+/* 診断の動画のページでは、「無料で見れる動画」を本編と説明の下に置く（2026-12-02 とーる）。
+ * ほかの動画では、これまでどおりプレイヤーの上 */
+function placeFreePick_(below){
+  try{
+    const sec = document.getElementById("freePick"), vf = document.getElementById("vframe");
+    const main = sec && sec.parentNode;
+    if(!sec || !vf || !main) return;
+    if(below){ if(main.lastElementChild !== sec) main.appendChild(sec); }
+    else if(sec.nextElementSibling !== vf) main.insertBefore(sec, vf);
+    sec.classList.toggle("fp-below", !!below);
+    const tt = document.getElementById("fpTitle");
+    if(tt && currentRank() <= RANK.guest) tt.textContent = below ? "🎁 無料で見れる動画" : "🎁 まずは無料で見てみる";
+  }catch(_e){}
+}
 function hasTypeTag_(){ return ((SESSION && SESSION.tags) || []).some(function(x){ return String(x).indexOf("type_") === 0; }); }
 // 動画1本ごとのアクセス判定（種別・必要タグは動画ごと）
 function videoAccessible(v){
@@ -5176,6 +5206,7 @@ function renderFreePick(){
   const picks = []; const per = {}; const trials = [];
   (COURSES||[]).forEach((c, ci) => {
     (c.videos||[]).forEach((v, vi) => {
+      if(isTypeVideo_(v)) return;   // 診断の動画は「無料の動画」ではない（本人あての限定公開）ので、この枠には出さない
       // ゲスト試聴の動画は、先頭にまとめて目立たせる（使い切ったものは出さない）
       if(guestTrialMin(v) > 0 && !trialUsed_(v) && !isUpcoming(v) && !isExpired(v)){ trials.push({ ci, vi, v, cname:c.name, trial:guestTrialMin(v) }); return; }
       if(!(videoAccessible(v) && !isUpcoming(v) && !isExpired(v))) return;   // 今すぐ無料で見れるものだけ
@@ -5188,7 +5219,7 @@ function renderFreePick(){
   if(!picks.length && !trials.length){ sec.hidden = true; return; }
   const list = trials.concat(picks).slice(0, 12);
   const guest = currentRank() <= RANK.guest;
-  document.getElementById("fpTitle").textContent = guest ? "🎁 まずは無料で見てみる" : "🎁 無料で見れる動画";
+  document.getElementById("fpTitle").textContent = (guest && !sec.classList.contains("fp-below")) ? "🎁 まずは無料で見てみる" : "🎁 無料で見れる動画";
   document.getElementById("fpSub").textContent   = guest ? "登録不要。気になる動画をタップ！" : "登録者は、こちらも見放題です。";
   row.innerHTML = "";
   list.forEach(p => {
@@ -5216,6 +5247,7 @@ function scheduleWatchOffer(){
   const rank = currentRank();
   if(rank >= RANK.plus) return;      // サブスク会員以上には出さない
   if(SESSION && SESSION.tokenMode) return;   // 診断メールの人は下の帯で案内している。動画の途中では出さない
+  if(typeQuiet_()) return;           // 診断の動画を見ているあいだは、だれにも出さない
   if(offerShownToday()) return;      // 1日1回だけ
   if(document.getElementById("offerModal").classList.contains("show")) return;
   _offerTimer = setTimeout(function(){ if(!offerShownToday()) showWatchOffer(rank); }, OFFER_DELAY_MS);
@@ -5288,6 +5320,7 @@ function showMailGate(){
 
 function maybeShowMailResume(){
   if(!(SESSION && SESSION.email && SESSION.mailBlocked)) return;
+  if(typeQuiet_()) return;   // 診断の動画を見ているあいだは出さない
   try{
     const until = Number(localStorage.getItem(MR_SNOOZE_KEY) || 0);
     if(until && Date.now() < until) return;   // 「あとで」を押した直後は出さない
@@ -5426,6 +5459,7 @@ function select(ci, vi){
   const course = COURSES[ci]; if(!course) return;
   const v = course.videos[vi]; if(!v) return;
   curCourse = ci; curVideo = vi;
+  placeFreePick_(isTypeVideo_(v));   // 診断の動画のページだけ、無料動画の枠を下へ
   const vmeta = document.querySelector(".vmeta");
   const supp  = document.getElementById("vsupp");
   const att   = document.getElementById("vattach");
@@ -5602,6 +5636,7 @@ function renderVnav(ci, vi){
     }).catch(function(){});
   }
   function maybeLivePopup(c){
+    if(window.LMQuiet && window.LMQuiet()) return;   // 診断の動画を見ているあいだは出さない（上の帯は出る）
     var key="livepop_"+c.e;
     try{ if(sessionStorage.getItem(key)) return; sessionStorage.setItem(key,"1"); }catch(e){}
     var ov=document.createElement("div"); ov.className="lp-ov";

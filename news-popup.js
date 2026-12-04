@@ -115,7 +115,14 @@
           if(n && n.pub !== false && isOn(n.pop)){ item = n; break; }   // newsListは新しい順
         }
         if(!item || snoozed(item.id)) return;
-        setTimeout(function(){ if(tokenGuestInApp()) return; show(item); }, CONFIG.showAfterSec * 1000);
+        setTimeout(function wait(){
+          if(tokenGuestInApp()) return;
+          // アプリで診断の動画を見ているあいだは出さない。動画から離れたら出す（2026-12-02）
+          //   window.LMQuiet はアプリ（app/index.html）が用意する。ほかのページには無いので、これまでどおり出る
+          try{ if(typeof window.LMQuiet === "function" && window.LMQuiet()){ setTimeout(wait, 5000); return; } }catch(e){}
+          if(snoozed(item.id) || document.querySelector(".nsp-ov")) return;
+          show(item);
+        }, CONFIG.showAfterSec * 1000);
       })
       .catch(function(){});
   }catch(e){}
