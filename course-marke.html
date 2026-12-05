@@ -842,7 +842,7 @@
     var STRIPE_PK="pk_live_51L19PzDffCAQquMF8wW6tLqKcvIQJsnsX9nYwIY3kzW8oOG3b0sTQIv7fsEY8bYOH0eU8XPNyq2h8HeRCLzmwlBc00zi1SzIzK";
     var CHECKOUT_GAS="https://script.google.com/macros/s/AKfycbzoOGUIcrH4yOWYyC7MzhvqRdxZqhhh3svfshpSdd0ht2LVUcVQSWyZhJrAG10wVxBT/exec";
     var COURSE_PRICE_ID="price_1TyLXLDffCAQquMFEVrjztCt";
-    var PREFILL_EMAIL=""; try{ PREFILL_EMAIL=(new URLSearchParams(location.search).get('email')||'').trim().toLowerCase(); }catch(e){}
+    var PREFILL_EMAIL=""; try{ PREFILL_EMAIL=(new URLSearchParams(location.search).get('email')||'').trim().toLowerCase(); if(!/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(PREFILL_EMAIL)) PREFILL_EMAIL = ""; }catch(e){}
     var _stripe=null,_checkout=null,_lastSessionId='';
     async function openCheckout(){
       var modal=document.getElementById('payModal'),cont=document.getElementById('embedded-checkout'),done=document.getElementById('payDone');

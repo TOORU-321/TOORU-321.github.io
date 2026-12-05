@@ -24,8 +24,8 @@
   "use strict";
 
   var CFG = {
-    video:  "/assets/videos/elabo-member-vsl-v3.mp4",
-    poster: "/assets/videos/elabo-member-vsl-v3.jpg",
+    // ご案内動画 v3（Cloudflare Stream。l-mine.com 系のサイトでのみ再生可）
+    embed:  "https://customer-640z7yea5jqzy33p.cloudflarestream.com/7476d4e6d93b0a217ea332272d29ecc8/iframe?poster=" + encodeURIComponent("https://columns.l-mine.com/assets/videos/elabo-member-vsl-v3.jpg"),
     joinUrl: "https://columns.l-mine.com/elabo-plus-join.html",
     snoozeDays: 7,        // 「あとで」で閉じたとき
     ctaSnoozeDays: 60,    // 加入ページへ進んだとき（あちらで判断してもらうので長め）
@@ -82,7 +82,7 @@
   function close(o, days){
     var ov = document.getElementById("jnp-ov");
     if(!ov) return;
-    try{ var vd = ov.querySelector("video"); if(vd) vd.pause(); }catch(e){}
+    try{ var vd = ov.querySelector("iframe"); if(vd) vd.src = "about:blank"; }catch(e){}   // 再生を止める
     ov.classList.remove("on");
     setTimeout(function(){ try{ ov.remove(); }catch(e){} }, 300);
     openNow = false;
@@ -106,9 +106,8 @@
     ov.innerHTML = ''
       + '<div class="jnp-card" role="dialog" aria-modal="true" aria-label="エルラボ＋ メンバーのご案内">'
       +   '<button class="jnp-close" type="button" aria-label="閉じる">×</button>'
-      +   '<video class="jnp-video" controls playsinline preload="none" poster="' + (o.poster || CFG.poster) + '">'
-      +     '<source src="' + (o.video || CFG.video) + '" type="video/mp4">'
-      +   '</video>'
+      +   '<iframe class="jnp-video" src="' + CFG.embed + '" loading="lazy" style="border:0" title="エルラボ＋ メンバーのご案内（約3分）"'
+      +     ' allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe>'
       +   '<div class="jnp-body">'
       +     '<p class="jnp-tag">MEMBERS</p>'
       +     '<h2 class="jnp-title">' + (o.title || CFG.title) + '</h2>'

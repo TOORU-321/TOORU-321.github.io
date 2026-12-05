@@ -638,7 +638,7 @@
     #checkout::after{font-size:9.5px;line-height:1.8}
   }
   .vsl{margin:0 auto 38px;max-width:760px}
-  .vsl video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+  .vsl video,.vsl iframe{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.18)}
   .vsl .cap{margin:10px 0 0;font-size:13px;opacity:.75;text-align:center}
 </style>
 <script src="https://js.stripe.com/v3/"></script>
@@ -652,9 +652,7 @@
     <div class="kicker">Secret Membership</div>
     <div style="font-family:var(--mincho);font-weight:600;font-size:20px;letter-spacing:.08em;color:var(--gold-pale);margin:2px 0 24px">エルラボ＋ シークレットメンバー</div>
     <div class="vsl">
-      <video controls playsinline preload="metadata" poster="assets/videos/elabo-member-vsl-v3.jpg" aria-label="エルラボ＋ シークレットメンバーのご案内（約3分）">
-        <source src="assets/videos/elabo-member-vsl-v3.mp4" type="video/mp4">
-      </video>
+      <iframe src="https://customer-640z7yea5jqzy33p.cloudflarestream.com/7476d4e6d93b0a217ea332272d29ecc8/iframe?poster=https%3A%2F%2Fcolumns.l-mine.com%2Fassets%2Fvideos%2Felabo-member-vsl-v3.jpg" loading="lazy" title="エルラボ＋ シークレットメンバーのご案内（約3分）" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe>
       <p class="cap">3分ほどの動画です。音声つきでご覧ください。</p>
     </div>
     <h1>月に何度か、<br><span class="g">一緒に考える</span>場所です。</h1>
@@ -888,7 +886,7 @@
   var CHECKOUT_GAS = "https://script.google.com/macros/s/AKfycbzoOGUIcrH4yOWYyC7MzhvqRdxZqhhh3svfshpSdd0ht2LVUcVQSWyZhJrAG10wVxBT/exec";
   var SUB_PRICE_ID = "price_1Trzc6DffCAQquMFztp19Eu0";   // エルラボ＋オンライン講義 月額3,300円（開幕記念1,980円は終了・2026-09-01改定）
   var PREFILL_EMAIL = "";
-  try{ PREFILL_EMAIL = (new URLSearchParams(location.search).get('email') || '').trim().toLowerCase(); }catch(e){}
+  try{ PREFILL_EMAIL = (new URLSearchParams(location.search).get('email') || '').trim().toLowerCase(); if(!/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(PREFILL_EMAIL)) PREFILL_EMAIL = ""; }catch(e){}
   // 既にサブスク加入中（契約状態=active）／VIPタグ保持の方には再決済させない → アプリへ戻す
   (function(){
     if(!PREFILL_EMAIL) return;   // メール不明（直接訪問など）は通常表示

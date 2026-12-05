@@ -91,8 +91,19 @@
   var CNAME = (q.get('name')  || '').trim();
   var AMOUNT= (q.get('amount')|| '').trim();
   var EMAIL = (q.get('email') || '').trim().toLowerCase();
-  var BACK  = (q.get('back')  || 'https://columns.l-mine.com/app/').trim();
-  var NEXT  = (q.get('next')  || '').trim();   // 購入直後の遷移先（アップセルLP等）。相対名ならドメインを補う
+  if(!/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(EMAIL)) EMAIL = '';   // メール以外の文字列は捨てる（画面への埋め込み対策）
+  // 戻り先・購入後の遷移先は自分のサイト（l-mine.com とそのサブドメイン、または同じサイト内のパス）だけ許可する
+  function safeDest(u){
+    u = String(u || '').trim(); if(!u) return '';
+    if(/^[a-z][a-z0-9+.\-]*:/i.test(u) && !/^https?:\/\//i.test(u)) return '';   // javascript: などは不可
+    try{
+      var abs = new URL(/^https?:\/\//i.test(u) ? u : ('https://columns.l-mine.com/' + u.replace(/^\/+/, '')));
+      if(abs.protocol === 'https:' && /(^|\.)l-mine\.com$/i.test(abs.hostname)) return abs.href;
+    }catch(e){}
+    return '';
+  }
+  var BACK  = safeDest(q.get('back')) || 'https://columns.l-mine.com/app/';
+  var NEXT  = safeDest(q.get('next'));   // 購入直後の遷移先（アップセルLP等）。相対名ならドメインを補う
 
   function fmtPrice(p){
     p = String(p||'').trim(); if(!p) return '';
@@ -144,7 +155,7 @@
         clientSecret: r.client_secret,
         onComplete: function(){
           if(NEXT){
-            var u = /^https?:\/\//i.test(NEXT) ? NEXT : ("https://columns.l-mine.com/" + NEXT.replace(/^\//,''));
+            var u = NEXT;
             if(EMAIL){ u += (u.indexOf('?') < 0 ? '?' : '&') + 'email=' + encodeURIComponent(EMAIL); }
             window.location.href = u;   // 購入直後アップセル等へ
             return;

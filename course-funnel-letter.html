@@ -314,7 +314,7 @@
     var OFFER_OPEN = false;
     var APP_URL    = "https://columns.l-mine.com/app/";
     var PREFILL_EMAIL = "";
-    try{ PREFILL_EMAIL = (new URLSearchParams(location.search).get('email') || '').trim().toLowerCase(); }catch(e){}
+    try{ PREFILL_EMAIL = (new URLSearchParams(location.search).get('email') || '').trim().toLowerCase(); if(!/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(PREFILL_EMAIL)) PREFILL_EMAIL = ""; }catch(e){}
 
     /* 決済フォーム表示中は背後をinertにし、Tabでも外へ出さない（はじめてシリーズの特別価格ページと同じ） */
     var _inerted = [], _payTrigger = null;
