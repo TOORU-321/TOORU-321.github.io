@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>個別相談のご予約｜エルラボ＋</title>
+<meta name="description" content="とーる（エルラボ＋）の個別相談のご予約ページです。空いている日時を選んでお申し込みください。">
+<link rel="icon" href="/lab-mark-256.png" sizes="any">
+<style>
+  :root{
+    --bg:#0d0f14; --panel:#14171f; --panel2:#1b1f29; --line:#2a2f3b;
+    --ink:#eef0f4; --ink-soft:#a4a9b6; --gold:#e3c381; --gold-2:#c9a961; --err:#e6a6a6;
+    --font:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(120% 60% at 50% 0%,#161a24 0%,#0d0f14 70%) fixed,var(--bg);color:var(--ink);font-family:var(--font);line-height:1.75;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;min-height:100vh}
+  button,input,textarea{font-family:inherit}
+  .hidden{display:none!important}
+  .wrap{max-width:560px;margin:0 auto;padding:34px 16px 60px}
+  .brand{text-align:center;color:var(--gold);letter-spacing:.18em;font-size:12px}
+  h1{text-align:center;font-size:22px;font-weight:800;margin:6px 0 10px;line-height:1.5}
+  .desc{text-align:center;color:var(--ink-soft);font-size:14px;white-space:pre-wrap;margin-bottom:8px}
+  .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 24px}
+  .meta span{font-size:12.5px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;color:var(--ink-soft)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin-bottom:16px}
+  .card h2{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card h2 .no{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#241a06;font-size:12px}
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
+  .day{flex:0 0 auto;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:13.5px;cursor:pointer;text-align:center;min-width:76px}
+  .day small{display:block;color:var(--ink-soft);font-size:11px}
+  .day.sel{border-color:var(--gold);background:#2a2412;color:var(--gold)}
+  .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .time{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:11px 8px;font-size:14.5px;cursor:pointer}
+  .time.sel{border-color:var(--gold);background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#241a06;font-weight:800}
+  .time.x{cursor:default;color:#5d6270;background:transparent;border-style:dashed}
+  .time.x .mk{color:#8a6f6f;font-weight:800;margin-right:6px}
+  .day.full{opacity:.55}
+  .legend{font-size:11.5px;color:var(--ink-soft);margin-top:10px}
+  label{display:block;font-size:12.5px;color:var(--ink-soft);margin:14px 0 6px}
+  label .req{color:var(--gold);margin-left:4px}
+  input[type=text],input[type=email],textarea{width:100%;padding:12px 13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:16px}
+  textarea{min-height:96px;resize:vertical;line-height:1.7}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold-2)}
+  input[readonly]{color:var(--ink-soft)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .picked{font-size:14px;background:#2a2412;border:1px solid #4a3d1c;color:var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:4px}
+  .note{font-size:12px;color:var(--ink-soft);margin-top:10px}
+  .primary{width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#241a06;font-weight:800;font-size:16px;cursor:pointer}
+  .primary:disabled{opacity:.55;cursor:default}
+  .msg{margin-top:12px;font-size:13px;color:var(--err);text-align:center;min-height:18px;white-space:pre-wrap}
+  .center{text-align:center}
+  .done .big{font-size:40px;margin-bottom:6px}
+  .done .when{font-size:18px;font-weight:800;color:var(--gold);margin:10px 0}
+  .done p{font-size:14px;color:var(--ink-soft)}
+  .empty{color:var(--ink-soft);font-size:14px;text-align:center;padding:14px 0}
+  .loading{color:var(--ink-soft);text-align:center;padding:40px 0;font-size:14px}
+  .foot{text-align:center;font-size:11.5px;color:#6d7280;margin-top:26px}
+  .foot a{color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">ELABO＋ ／ とーる</div>
+  <h1 id="title">個別相談のご予約</h1>
+  <div class="desc" id="desc"></div>
+  <div class="meta" id="meta"></div>
+
+  <div class="loading" id="loading">空いている日時を読み込んでいます…</div>
+
+  <div class="card hidden" id="closedBox"><p class="empty" id="closedMsg">ただいま受付をしていません。</p></div>
+
+  <div class="card hidden" id="mineBox">
+    <h2>📅 ご予約済みです</h2>
+    <p id="mineList" style="font-size:15px;color:var(--gold);font-weight:700"></p>
+    <p class="note">日時の変更やキャンセルは、予約時にお送りした確認メールに返信してください。</p>
+  </div>
+
+  <div id="bookBox" class="hidden">
+    <div class="card">
+      <h2><span class="no">1</span>日時を選ぶ</h2>
+      <div class="days" id="days"></div>
+      <div class="times" id="times"></div>
+      <p class="legend hidden" id="legend">× の時間は、ほかの予定が入っているため選べません。</p>
+      <p class="empty hidden" id="noSlots">いま空いている日時がありません。<br>少し時間をおいて、もう一度ご確認ください。</p>
+      <p class="msg hidden" id="slotMsg"></p>
+    </div>
+
+    <div class="card hidden" id="formBox">
+      <h2><span class="no">2</span>お名前とご相談内容</h2>
+      <div class="picked" id="picked"></div>
+      <label for="fName">お名前<span class="req">必須</span></label>
+      <input type="text" id="fName" maxlength="40" autocomplete="name" placeholder="例：山田 花子">
+      <div id="emailRow">
+        <label for="fEmail">メールアドレス<span class="req">必須</span></label>
+        <input type="email" id="fEmail" maxlength="120" autocomplete="email" inputmode="email" placeholder="example@mail.com">
+        <p class="note">確認メール（Zoomの参加URLつき）をお送りします。</p>
+      </div>
+      <p class="note hidden" id="loginNote"></p>
+      <label for="fTopic">ご相談したいこと<span class="req">必須</span></label>
+      <textarea id="fTopic" maxlength="800" placeholder="例：SNSから個別相談につながる流れを作りたい"></textarea>
+      <label for="fDetail">事前に伝えておきたいこと（任意）</label>
+      <textarea id="fDetail" maxlength="1500" placeholder="いまの状況、お仕事の内容など"></textarea>
+      <div class="hp" aria-hidden="true"><label for="fWeb">Website</label><input type="text" id="fWeb" tabindex="-1" autocomplete="off"></div>
+      <button class="primary" id="bookBtn" type="button">この日時で予約する</button>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+
+  <div class="card done center hidden" id="doneBox">
+    <div class="big">🎉</div>
+    <h2 style="justify-content:center">ご予約を受け付けました</h2>
+    <div class="when" id="doneWhen"></div>
+    <p id="doneMail">確認メール（Zoomの参加URLつき）をお送りしました。<br>届かないときは、迷惑メールのフォルダもご確認ください。</p>
+  </div>
+
+  <div class="foot">エルラボ＋（L-MINE）｜<a href="https://columns.l-mine.com/">columns.l-mine.com</a></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzoOGUIcrH4yOWYyC7MzhvqRdxZqhhh3svfshpSdd0ht2LVUcVQSWyZhJrAG10wVxBT/exec";
+const firebaseConfig = {
+  apiKey: "AIzaSyBpBpGmxfWhyHq3rzwH2Oa_6IWDIZbOAj8",
+  authDomain: "elabo-plus.firebaseapp.com",
+  projectId: "elabo-plus",
+  storageBucket: "elabo-plus.firebasestorage.app",
+  messagingSenderId: "452649305918",
+  appId: "1:452649305918:web:4bef5bae57aee4d86c4e6f"
+};
+const $ = id => document.getElementById(id);
+let USER = null, SLOTS = [], PICK = null;
+
+let fbAuth = null;
+try{ firebase.initializeApp(firebaseConfig); fbAuth = firebase.auth(); }catch(e){ fbAuth = null; }
+
+// アプリにログイン中なら、その人として扱う（ログインしていなくても予約できる）
+function waitUser(){
+  return new Promise(res => {
+    if(!fbAuth) return res(null);
+    let off = null;
+    const t = setTimeout(() => { if(off) off(); res(fbAuth.currentUser || null); }, 3000);
+    off = fbAuth.onAuthStateChanged(u => { clearTimeout(t); if(off) off(); res(u || null); });
+  });
+}
+async function idToken(){ try{ return USER ? await USER.getIdToken() : ""; }catch(e){ return ""; } }
+
+async function post(params){
+  const r = await fetch(GAS_URL, { method:"POST", body:new URLSearchParams(params) });
+  return await r.json();
+}
+
+function splitLabel(l){   // 「12月15日（月）10:00〜11:00」→ 日付と時間
+  const i = l.indexOf("）");
+  return i > 0 ? { day:l.slice(0, i+1), time:l.slice(i+1) } : { day:l, time:"" };
+}
+
+function renderSlots(){
+  const days = [], byDay = {};
+  SLOTS.forEach(s => { const p = splitLabel(s.l); if(!byDay[p.day]){ byDay[p.day] = []; days.push(p.day); } byDay[p.day].push({ k:s.k, time:p.time, l:s.l, ok:s.ok !== false }); });
+  const freeCount = d => byDay[d].filter(s => s.ok).length;
+  $("days").innerHTML = ""; $("times").innerHTML = "";
+  const anyFree = days.some(d => freeCount(d) > 0);
+  $("noSlots").classList.toggle("hidden", anyFree);
+  $("legend").classList.toggle("hidden", !days.length);
+  if(!days.length){ $("formBox").classList.add("hidden"); return; }
+  let cur = (PICK && byDay[splitLabel(PICK.l).day]) ? splitLabel(PICK.l).day : (days.find(d => freeCount(d) > 0) || days[0]);
+  const drawTimes = () => {
+    $("times").innerHTML = "";
+    byDay[cur].forEach(s => {
+      const b = document.createElement("button"); b.type = "button";
+      if(!s.ok){   // 予定が入っている時間は×（選べない）
+        b.className = "time x"; b.disabled = true; b.setAttribute("aria-label", s.time + " 予約できません");
+        const mk = document.createElement("span"); mk.className = "mk"; mk.textContent = "×"; b.appendChild(mk); b.appendChild(document.createTextNode(s.time));
+      } else {
+        b.className = "time" + (PICK && PICK.k === s.k ? " sel" : "");
+        b.textContent = s.time;
+        b.onclick = () => { PICK = { k:s.k, l:s.l }; $("slotMsg").classList.add("hidden"); drawTimes(); showForm(); };
+      }
+      $("times").appendChild(b);
+    });
+  };
+  days.forEach(d => {
+    const m = d.match(/^(.*?日)（(.)）$/);
+    const n = freeCount(d);
+    const b = document.createElement("button"); b.type = "button"; b.className = "day" + (d === cur ? " sel" : "") + (n ? "" : " full");
+    b.innerHTML = "";
+    b.appendChild(document.createTextNode(m ? m[1] : d));
+    if(m){ const sm = document.createElement("small"); sm.textContent = m[2] + "曜日・" + (n ? "残り" + n + "枠" : "満席"); b.appendChild(sm); }
+    b.onclick = () => { cur = d; [...$("days").children].forEach(x => x.classList.toggle("sel", x === b)); drawTimes(); };
+    $("days").appendChild(b);
+  });
+  drawTimes();
+}
+
+function showForm(){
+  $("formBox").classList.remove("hidden");
+  $("picked").textContent = "選んだ日時：" + PICK.l;
+  $("msg").textContent = "";
+  setTimeout(() => $("formBox").scrollIntoView({ behavior:"smooth", block:"start" }), 50);
+}
+
+async function load(keepPick){
+  USER = await waitUser();
+  const idt = await idToken();
+  let d;
+  try{ d = await post({ action:"soudan_list", idt:idt }); }
+  catch(e){ $("loading").textContent = "読み込みに失敗しました。時間をおいて、ページを開き直してください。"; return; }
+  $("loading").classList.add("hidden");
+  if(!d || !d.ok){ $("loading").classList.remove("hidden"); $("loading").textContent = "読み込みに失敗しました。時間をおいて、ページを開き直してください。"; return; }
+  $("title").textContent = d.title || "個別相談のご予約";
+  document.title = (d.title || "個別相談") + "のご予約｜エルラボ＋";
+  $("desc").textContent = d.desc || "";
+  const meta = [];
+  if(d.len) meta.push("⏱ 1回" + (d.len % 60 === 0 ? (d.len / 60) + "時間" : d.len + "分"));
+  meta.push("💻 Zoom");
+  if(d.price) meta.push("💴 " + d.price);
+  $("meta").innerHTML = ""; meta.forEach(t => { const s = document.createElement("span"); s.textContent = t; $("meta").appendChild(s); });
+
+  if(d.mine && d.mine.length){
+    $("mineBox").classList.remove("hidden");
+    $("mineList").textContent = d.mine.join("\n");
+    $("bookBox").classList.add("hidden");
+    return;
+  }
+  if(!d.open){ $("closedBox").classList.remove("hidden"); $("bookBox").classList.add("hidden"); return; }
+
+  // ログイン中は名前・メールを自動で入れる
+  if(USER && d.login){
+    $("emailRow").classList.add("hidden");
+    $("loginNote").classList.remove("hidden");
+    $("loginNote").textContent = "エルラボ＋にログイン中（" + (USER.email || "") + "）。確認メールはこのアドレスに届きます。";
+    if(!$("fName").value){
+      let nm = "";
+      try{ const s = JSON.parse(localStorage.getItem("lmine_member") || "null"); nm = (s && s.name) || ""; }catch(e){}
+      $("fName").value = nm || USER.displayName || "";
+    }
+  }
+  SLOTS = d.slots || [];
+  if(!keepPick || !SLOTS.some(s => PICK && s.k === PICK.k)) PICK = null;
+  $("bookBox").classList.remove("hidden");
+  if(!PICK) $("formBox").classList.add("hidden");
+  renderSlots();
+}
+
+$("bookBtn").onclick = async () => {
+  const name = $("fName").value.trim(), topic = $("fTopic").value.trim(), detail = $("fDetail").value.trim();
+  const loggedIn = !$("emailRow").classList.contains("hidden") ? false : true;
+  const email = $("fEmail").value.trim();
+  if(!PICK){ $("msg").textContent = "日時を選んでください。"; return; }
+  if(!name){ $("msg").textContent = "お名前を入力してください。"; return; }
+  if(!loggedIn && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)){ $("msg").textContent = "メールアドレスを正しく入力してください。"; return; }
+  if(!topic){ $("msg").textContent = "ご相談したいことを入力してください。"; return; }
+  $("bookBtn").disabled = true; $("msg").textContent = "予約しています…";
+  let r;
+  try{
+    r = await post({ action:"soudan_book", idt: loggedIn ? await idToken() : "", email: loggedIn ? "" : email,
+                     name:name, topic:topic, detail:detail, slot:PICK.k, hp:$("fWeb").value });
+  }catch(e){ r = null; }
+  $("bookBtn").disabled = false;
+  if(r && r.ok){
+    $("bookBox").classList.add("hidden");
+    $("doneBox").classList.remove("hidden");
+    $("doneWhen").textContent = r.when || PICK.l;
+    if(r.mailed === false) $("doneMail").textContent = "確認メールをお送りできませんでした。お手数ですが info@l-mine.com までご連絡ください。";
+    window.scrollTo({ top:0, behavior:"smooth" });
+    return;
+  }
+  const err = r && r.error;
+  const M = {
+    taken:  "ごめんなさい、その日時はちょうど埋まってしまいました。別の日時を選んでください。",
+    limit:  "このメールアドレスでは、すでにご予約があります。\n変更は、確認メールに返信してください。",
+    closed: "ただいま受付をしていません。",
+    email:  "メールアドレスを正しく入力してください。",
+    busy:   "ただいま混み合っています。少し時間をおいて、もう一度お試しください。",
+    input:  "入力内容をご確認ください。",
+    login:  "ログインの確認ができませんでした。ページを開き直してください。"
+  };
+  $("msg").textContent = M[err] || "予約できませんでした。時間をおいて、もう一度お試しください。";
+  if(err === "taken"){
+    PICK = null; await load(false);
+    $("slotMsg").textContent = M.taken; $("slotMsg").classList.remove("hidden");
+    $("bookBox").scrollIntoView({ behavior:"smooth" });
+  }
+  if(err === "limit"){ await load(false); }
+};
+
+load(false);
+</script>
+</body>
+</html>
