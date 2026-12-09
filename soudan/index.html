@@ -302,17 +302,23 @@ $("bookBtn").onclick = async () => {
   if(!loggedIn && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)){ $("msg").textContent = "メールアドレスを正しく入力してください。"; return; }
   if(!topic){ $("msg").textContent = "ご相談したいことを入力してください。"; return; }
   $("bookBtn").disabled = true; $("msg").textContent = "予約しています…";
-  let r;
-  try{
-    r = await post({ action:"soudan_book", idt: loggedIn ? await idToken() : "", email: loggedIn ? "" : email,
-                     name:name, topic:topic, detail:detail, slot:PICK.k, hp:$("fWeb").value }, 90000);
-  }catch(e){
-    // 返事が来なかっただけで、予約自体は入っていることがある → やり直しをすすめない
-    $("bookBtn").disabled = false;
-    $("msg").textContent = "通信に時間がかかっています。\n予約が入っていれば、数分以内に確認メールが届きます。\n10分たっても届かないときだけ、もう一度お試しください。";
-    return;
+  // Googleの返事だけが届かないことがある（予約そのものは入っている）。
+  // → 返事が来なければ同じ内容で送り直す。サーバーは同じメールの2件目を「limit」で断るので、二重予約にはならない。
+  //   送り直して「limit」が返ったら、1回目が入っていたということ＝予約完了として扱う。
+  const params = { action:"soudan_book", idt: loggedIn ? await idToken() : "", email: loggedIn ? "" : email,
+                   name:name, topic:topic, detail:detail, slot:PICK.k, hp:$("fWeb").value };
+  const waits = [25000, 30000, 40000];
+  let r = null, timedOut = false;
+  for(let i = 0; i < waits.length; i++){
+    try{ r = await post(params, waits[i]); break; }
+    catch(e){ timedOut = true; $("msg").textContent = "通信に時間がかかっています。そのままお待ちください…"; }
   }
   $("bookBtn").disabled = false;
+  if(r && !r.ok && timedOut && r.error === "limit") r = { ok:true, when:PICK.l, mailed:true };
+  if(!r){
+    $("msg").textContent = "通信が混み合っていて、予約できたか確かめられませんでした。\n予約が入っていれば、数分以内に確認メールが届きます。\n10分たっても届かないときだけ、もう一度お試しください。";
+    return;
+  }
   if(r && r.ok){
     $("bookBox").classList.add("hidden");
     $("doneBox").classList.remove("hidden");
