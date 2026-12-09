@@ -98,6 +98,9 @@
   if(!/^[a-z0-9_]{1,24}$/.test(COURSE)) COURSE = '';
   var OFFER  = (q.get('offer_token') || '').trim();
   if(!/^[A-Za-z0-9._\-]{10,240}$/.test(OFFER)) OFFER = '';
+  // ローンチ脱却導線（michi）：動画のページのトークン。買った印を残すためだけに渡す（値段・視聴権には関わらない）
+  var MT = (q.get('mt') || '').trim();
+  if(!/^[a-z2-9]{32}$/.test(MT)) MT = '';
   // 戻り先・購入後の遷移先は自分のサイト（l-mine.com とそのサブドメイン、または同じサイト内のパス）だけ許可する
   function safeDest(u){
     u = String(u || '').trim(); if(!u) return '';
@@ -149,7 +152,7 @@
       if(typeof Stripe === 'undefined'){ cont.innerHTML = '<div class="pay-msg err">決済モジュールを読み込めませんでした。時間をおいて再度お試しください。</div>'; return; }
       if(!_stripe){ _stripe = Stripe(STRIPE_PK); }
       var url = CHECKOUT_GAS + '?action=create_checkout&mode=' + encodeURIComponent(MODE)
-              + (COURSE ? ('&course=' + encodeURIComponent(COURSE) + (OFFER ? ('&offer_token=' + encodeURIComponent(OFFER)) : ''))
+              + (COURSE ? ('&course=' + encodeURIComponent(COURSE) + (OFFER ? ('&offer_token=' + encodeURIComponent(OFFER)) : '') + (MT ? ('&michi_t=' + MT) : ''))
                         : ('&price=' + encodeURIComponent(PRICE)))
               + (EMAIL ? ('&email=' + encodeURIComponent(EMAIL)) : '')
               + '&_=' + Date.now();

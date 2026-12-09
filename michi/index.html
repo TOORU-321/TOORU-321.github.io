@@ -32,7 +32,8 @@
   try {
     var q = new URLSearchParams(location.search), u = q.get('lineuid');
     if (u === null) return;
-    if (/^[A-Za-z0-9_-]{1,64}$/.test(u)) { window.__michiLineUid = u; try { sessionStorage.setItem('michi_lineuid', u); } catch (_) {} }
+    if (/^[A-Za-z0-9_-]{1,64}$/.test(u)) { window.__michiLineUid = u; try { sessionStorage.setItem('michi_lineuid', u); } catch (_) {}
+      document.documentElement.classList.add('lin'); }   /* LINE の人は、メールを聞かずに動画のページへ（下の「LINE から来た人」） */
     q.delete('lineuid');
     var s = q.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
@@ -52,8 +53,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&display=swap">
 <link rel="stylesheet" href="michi.css">
 <link rel="stylesheet" href="top.css">
+<style>
+/* LINE から来た人：動画のページへ進むまでのあいだ、これだけを見せる（うまくいかなければ外して、いつもの入口を見せる） */
+#linewait{display:none}
+html.lin #linewait{display:flex;position:fixed;inset:0;z-index:999;background:var(--bg,#0b0b0c);color:var(--kin,#ece3d0);align-items:center;justify-content:center;text-align:center;font-family:var(--min,serif);font-size:18px;line-height:2;padding:24px}
+html.lin{overflow:hidden}
+</style>
 </head>
 <body class="top">
+<div id="linewait" role="status">動画のページを、開いています。<br>少しだけ、お待ちください。</div>
 <div class="prog" id="prog" aria-hidden="true"></div>
 
 <header class="hero2">
@@ -297,6 +305,30 @@
 
   /* 登録 */
   var f = document.getElementById('f'), em = document.getElementById('em'), go = document.getElementById('go'), msg = document.getElementById('msg');
+
+  /* LINE から来た人：メールは聞かずに、そのまま動画のページへ。
+     うまくいかない時（受け口が止まっている・混んでいる・返事が遅い）は、いつもの入口（メールの欄）を見せる */
+  (function(){
+    var root = document.documentElement, lu = window.__michiLineUid || '', shown = false;
+    function back(){ shown = true; root.classList.remove('lin'); }
+    if (!root.classList.contains('lin')) return;
+    if (!lu || !C.endpoint) { back(); return; }
+    var late = setTimeout(back, 15000);
+    addEventListener('pageshow', function(e){ if (e.persisted) { clearTimeout(late); back(); } });   /* 「戻る」で帰ってきた時は、入口を見せる */
+    fetch(C.endpoint, {method:'POST', body: new URLSearchParams({action:'michi_line', key: C.key || '', lineuid: lu})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.ok && /^[a-z2-9]{32}$/.test(d.token || '')) {
+          if (shown && (em.value || '').trim()) return;          /* 待ちきれずにメールを書きはじめた人は、そのまま */
+          clearTimeout(late);
+          try { if (d.fresh && typeof gtag === 'function') gtag('event', 'michi_line'); } catch (_) {}   /* LINE から入った数（GA4） */
+          location.href = 'watch.html?t=' + encodeURIComponent(d.token); return;
+        }
+        clearTimeout(late); back();
+      })
+      .catch(function(){ clearTimeout(late); back(); });
+  })();
+
   f.addEventListener('submit', function(ev){
     ev.preventDefault();
     var a = (em.value || '').trim();
