@@ -1,0 +1,115 @@
+/* 入口ページ（index.html）だけの見た目と動き。michi.css の上に重ねる（watch / next には効かない） */
+html{scroll-behavior:smooth}
+body.top{--min:"Shippori Mincho B1","Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;overflow-x:hidden}
+body.top section{padding:64px 0;position:relative}
+body.top h2{font-size:clamp(24px,6.2vw,34px);margin-bottom:22px}
+body.top .fade{transition-duration:1s,1s;transition-delay:var(--d,0s)}
+body.top footer{padding-bottom:110px}
+
+/* いちばん上の、読み進みの線 */
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;background:var(--aka);transform-origin:0 50%;transform:scaleX(0);z-index:50;pointer-events:none}
+
+/* ---------- ヒーロー ---------- */
+/* たて長（スマホ）：文字は上の空に、絵はその下に。ボタンは、画面の下にずっと出ている方（.sticky）を使う */
+.hero2{position:relative;min-height:100vh;min-height:max(100svh,600px);display:flex;align-items:flex-start;justify-content:center;text-align:center;overflow:hidden;isolation:isolate;padding:max(56px,9vh) 0 26px;padding-top:max(56px,9svh)}
+.hero2-bg{position:absolute;inset:0;z-index:-1;background:#0b0b0c}
+.hero2-bg .img{position:absolute;inset:-3% -3% 64px -3%;background:url(img/hero-tall.webp) 50% 100%/cover no-repeat;animation:yure 34s ease-in-out infinite alternate;will-change:transform}
+.hero2-bg canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero2-bg .veil{position:absolute;inset:0;background:radial-gradient(ellipse 120% 26% at 50% 24%,rgba(11,11,12,.78),rgba(11,11,12,.35) 64%,transparent 100%),linear-gradient(180deg,rgba(11,11,12,.3) 0,rgba(11,11,12,0) 18%,rgba(11,11,12,0) 80%,#0b0b0c 91%)}
+.hero2-in{position:relative;z-index:2;width:100%}
+.hero2 .osu,.sita{display:none}
+/* よこ長（パソコン）：文字とボタンは、まん中の空に */
+@media (min-aspect-ratio:1/1){
+  .hero2{align-items:center;min-height:100vh;padding:72px 0 96px}
+  .hero2 .osu{display:block}
+  .sita{display:flex}
+  .hero2-bg .img{inset:-3%;background-image:url(img/hero-wide.webp);background-position:50% 100%}
+  .hero2-bg .veil{background:radial-gradient(ellipse 46% 56% at 50% 46%,rgba(11,11,12,.82),rgba(11,11,12,.4) 64%,transparent 100%),linear-gradient(180deg,rgba(11,11,12,.3) 0,rgba(11,11,12,0) 20%,rgba(11,11,12,0) 84%,#0b0b0c 100%)}
+}
+@keyframes yure{from{transform:scale(1) translate3d(-.8%,0,0)}to{transform:scale(1.05) translate3d(.8%,-.6%,0)}}
+.hero2 .to{margin-bottom:20px;text-shadow:0 2px 12px #000}
+.hero2 h1{font-size:clamp(34px,9.4vw,64px);font-weight:700;line-height:1.38;margin-bottom:20px;text-shadow:0 4px 28px rgba(0,0,0,.95),0 2px 6px rgba(0,0,0,.8)}
+.hero2 h1 .ln{display:block;overflow:hidden;padding:.06em 0}
+.hero2 h1 .ln>span{display:inline-block;transform:translateY(112%);animation:agaru 1.05s cubic-bezier(.2,.8,.2,1) forwards}
+.hero2 h1 .ln:nth-child(2)>span{animation-delay:.3s}
+.hero2 h1 em{position:relative;white-space:nowrap}
+.hero2 h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:2px;background:var(--aka);transform:scaleX(0);transform-origin:0 50%;animation:hiku .8s 1.15s ease-out forwards}
+.hero2 .lead{font-size:clamp(15px,4.1vw,18px);color:#e2dac8;text-shadow:0 2px 14px #000,0 1px 3px #000}
+.a{opacity:0;animation:deru .95s ease forwards}
+.a1{animation-delay:.05s}.a3{animation-delay:1.25s}.a5{animation-delay:1.65s}.a6{animation-delay:2.3s}
+@keyframes agaru{to{transform:none}}
+@keyframes hiku{to{transform:scaleX(1)}}
+@keyframes deru{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cta{display:inline-block;width:min(100%,360px);margin-top:22px;position:relative;overflow:hidden;border-radius:999px;box-shadow:0 12px 34px rgba(216,68,46,.32),0 2px 0 rgba(255,255,255,.14) inset}
+.cta::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:skewX(-18deg);animation:hikari 4.2s 2.6s ease-in-out infinite}
+@keyframes hikari{0%{left:-40%}22%,100%{left:120%}}
+.hero2 .note{color:#cfc6b4;text-shadow:0 1px 8px #000;margin-top:12px}
+.sita{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;flex-direction:column;align-items:center;gap:8px;font-size:12px;letter-spacing:.18em;color:var(--dim);text-decoration:none}
+.sita i{display:block;width:1px;height:38px;background:linear-gradient(var(--kin),transparent);position:relative;overflow:hidden}
+.sita i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--aka);animation:ochiru 1.9s ease-in infinite}
+@keyframes ochiru{to{top:110%}}
+
+/* ---------- 案内の動画 ---------- */
+.kicker{font-family:var(--min);font-size:clamp(19px,5vw,24px);text-align:center;margin:0 0 6px;letter-spacing:.06em}
+.kicker small{display:block;font-family:var(--go);font-size:14px;color:var(--dim);letter-spacing:.04em;margin-bottom:10px}
+.video.glow{box-shadow:0 0 0 1px rgba(236,227,208,.07),0 28px 70px rgba(0,0,0,.7),0 0 60px rgba(216,68,46,.09);margin-top:22px}
+
+/* ---------- 図1：告知した日だけ ---------- */
+.zu{background:linear-gradient(180deg,#17171a,#111113);border:1px solid var(--line);border-radius:16px;padding:16px 12px 14px;margin-top:8px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.zu-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.zu-tab{font:inherit;font-size:13px;letter-spacing:.08em;color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 14px;cursor:pointer;transition:color .4s,border-color .4s,background .4s}
+.zu-tab.on{color:var(--kin);border-color:#6a6359;background:#1f1e21}
+.zu svg{display:block;width:100%;height:auto}
+.zu .b{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.025);transition:transform .55s cubic-bezier(.2,.9,.3,1.25),fill .4s}
+.zu .mk{opacity:0;transition:opacity .35s}
+.zu .mk.on{opacity:1}
+.zu .cur{transition:transform .12s linear,opacity .3s}
+.zu-cap{font-family:var(--min);font-size:clamp(15px,4.3vw,22px);white-space:nowrap;text-align:center;min-height:2em;margin:10px 0 0;transition:opacity .35s,transform .35s}
+.zu-cap.out{opacity:0;transform:translateY(6px)}
+.zu-cap em{font-style:normal;color:var(--aka)}
+.zu-lg{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--dim);margin-top:2px}
+.zu-lg i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--aka);margin-right:6px;transform:translateY(-1px)}
+.zu-lg i.k{background:var(--kin)}
+.kotae{font-family:var(--min);font-size:clamp(19px,5.2vw,24px);text-align:center;margin:26px 0 0}
+
+/* ---------- 図2：道 ---------- */
+.michi-zu{display:block;width:100%;max-width:520px;margin:10px auto 0;height:auto;overflow:visible}
+.michi-zu .sen{fill:none;stroke:#5a554d;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s ease .2s}
+.michi-zu .sen2{fill:none;stroke:var(--kin);stroke-width:1;stroke-dasharray:.012 .03;opacity:.5}
+.on .michi-zu .sen,.michi-zu.on .sen{stroke-dashoffset:0}
+.michi-zu .akari{fill:var(--aka);opacity:.18;animation:tomoru 4.2s ease-in-out infinite}
+.michi-zu .kasa{fill:var(--aka);opacity:0;animation:kasa 4.2s ease-in-out infinite}
+@keyframes tomoru{0%,100%{opacity:.25}18%,46%{opacity:1}}
+@keyframes kasa{0%,100%{opacity:0}18%,46%{opacity:.16}}
+.michi-zu text{fill:var(--kin);font-family:var(--min);font-size:13px;letter-spacing:.06em}
+.michi-zu .ten{fill:var(--kin)}
+.michi-zu .maru{fill:#0b0b0c;stroke:var(--kin);stroke-width:1.2}
+
+/* ---------- わかること ---------- */
+body.top ol.san li{opacity:0;transform:translateX(-14px);transition:opacity .8s ease,transform .8s ease}
+body.top .fade.on ol.san li,body.top ol.san.on li{opacity:1;transform:none}
+body.top ol.san li:nth-child(2){transition-delay:.18s}
+body.top ol.san li:nth-child(3){transition-delay:.36s}
+
+/* ---------- 登録 ---------- */
+.touroku{background:linear-gradient(180deg,#18181b,#121214);border:1px solid var(--line);border-radius:18px;padding:28px 20px 22px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 70px rgba(216,68,46,.07)}
+.touroku form{margin-top:22px}
+.touroku .btn{border-radius:999px;position:relative;overflow:hidden}
+
+/* ---------- 下に出るボタン ---------- */
+.sticky{position:fixed;left:50%;bottom:12px;transform:translate(-50%,150%);width:min(calc(100% - 24px),460px);z-index:40;transition:transform .5s cubic-bezier(.2,.8,.2,1);padding:6px;border-radius:999px;background:rgba(21,21,23,.84);border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sticky.on{transform:translate(-50%,0)}
+.sticky a{display:block;text-align:center;padding:9px 10px 8px;border-radius:999px;background:var(--aka);color:#fff;font-weight:700;font-size:17px;line-height:1.35;text-decoration:none;letter-spacing:.06em;position:relative;overflow:hidden}
+.sticky a small{display:block;font-size:11px;font-weight:400;letter-spacing:.04em;opacity:.92}
+.sticky a::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-18deg);animation:hikari 4.6s 3s ease-in-out infinite}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero2-bg .img,.cta::after,.sticky a::after,.sita i::after,.michi-zu .akari,.michi-zu .kasa{animation:none}
+  .hero2 h1 .ln>span,.a{animation:none;transform:none;opacity:1}
+  .hero2 h1 em::after{animation:none;transform:none}
+  .michi-zu .sen{transition:none;stroke-dashoffset:0}
+  .michi-zu .akari{opacity:.9}
+  body.top ol.san li{opacity:1;transform:none;transition:none}
+  .zu .b{transition:none}
+}

@@ -6,22 +6,84 @@
 <title>告知した日しか売れない方へ｜告知していない日にも売れていく「道」の考え方（15分の動画）</title>
 <meta name="description" content="SNSで商品を売っている方へ。告知していない日にも商品が売れていく「道」の考え方を、15分ほどの動画にまとめました。メールアドレスだけで、すぐに見られます。">
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&display=swap">
 <link rel="stylesheet" href="michi.css">
+<link rel="stylesheet" href="top.css">
 </head>
-<body>
+<body class="top">
+<div class="prog" id="prog" aria-hidden="true"></div>
 
-<header class="hero">
-  <div class="wrap">
-    <span class="to">SNSで、商品を売っている方へ</span>
-    <h1>告知した日しか<br><em>売れない</em>方へ</h1>
-    <p class="lead">告知したら、売れる。しなかったら、売れない。<br>で、月が変わったら、またゼロから。</p>
-    <p class="lead">それ、がんばりが足りないんじゃないです。<br>まずは、2分半の案内をどうぞ。</p>
-    <div class="video"><video id="annai" controls playsinline preload="none"></video></div>
-    <p class="note">音が出ます（2分22秒）</p>
+<header class="hero2">
+  <div class="hero2-bg" aria-hidden="true"><i class="img"></i><canvas id="tsubu"></canvas><i class="veil"></i></div>
+  <div class="wrap hero2-in">
+    <span class="to a a1">SNSで、商品を売っている方へ</span>
+    <h1><span class="ln"><span>告知した日しか</span></span><span class="ln"><span><em>売れない</em>方へ</span></span></h1>
+    <p class="lead a a3">告知したら、売れる。<br>しなかったら、売れない。<br>で、月が変わったら、またゼロから。</p>
+    <div class="osu a a5">
+      <a class="btn cta" id="cta1" href="#touroku">15分の動画を見る</a>
+      <p class="note">メールアドレスだけ。お金は、かかりません。</p>
+    </div>
   </div>
+  <a class="sita a a6" href="#annai-sec" aria-label="下へ進む"><i></i></a>
 </header>
 
 <main>
+<section id="annai-sec">
+  <div class="wrap fade">
+    <p class="kicker">まずは、2分半の案内をどうぞ</p>
+    <div class="video glow"><video id="annai" controls playsinline preload="none"></video></div>
+    <p class="note">音が出ます（2分22秒）</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="fade">先月、<em>売れた日</em>を、<br>思い出してみてください</h2>
+    <p class="fade" style="--d:.15s">……告知した日、ですよね。</p>
+    <div class="zu fade" id="zu1" style="--d:.25s">
+      <div class="zu-tabs">
+        <button type="button" class="zu-tab on" data-k="a">告知で売る月</button>
+        <button type="button" class="zu-tab" data-k="b">道がある月</button>
+      </div>
+      <svg viewBox="0 0 320 150" role="img" aria-label="告知した日だけ売れる月と、告知していない日にも売れていく月を、くらべた図">
+        <line x1="8" y1="128.5" x2="312" y2="128.5" stroke="#3a3733" stroke-width="1"/>
+        <g id="mks"></g>
+        <g id="bars"></g>
+        <line id="cur" class="cur" x1="16" y1="10" x2="16" y2="128" stroke="#ece3d0" stroke-width=".6" stroke-dasharray="2 3" opacity="0"/>
+        <text x="10" y="143" fill="#9a9286" font-size="8.5">1日</text>
+        <text x="310" y="143" fill="#9a9286" font-size="8.5" text-anchor="end">月末</text>
+      </svg>
+      <div class="zu-lg"><span><i></i>告知した日</span><span><i class="k"></i>告知していない日も</span></div>
+      <p class="zu-cap" id="cap1">告知したら、<em>売れる</em>。</p>
+    </div>
+    <p class="small fade" style="text-align:center;margin-top:10px">※ 図は、考え方を表したイメージです。</p>
+    <p class="kotae fade">でも、これは、<br>がんばりが足りないんじゃないです。</p>
+    <p class="fade" style="text-align:center;margin-top:12px">SNSの使い方が、ひとつ、ずれているだけなんです。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap fade" id="michi-sec">
+    <p class="small" style="margin:0 0 6px">じゃあ、どこを見るのか。</p>
+    <h2>見るのは、<em>道の順番</em>です</h2>
+    <p>SNSであなたを知ってから、<br>買うまでの、道の順番。<br>「導線設計」とも言われたりします。</p>
+    <svg class="michi-zu" viewBox="0 0 320 232" role="img" aria-label="SNSであなたを知ってから、買うまでの道を、人が自分で歩いていく図">
+      <path id="mp" class="sen" pathLength="1" d="M34 50 C120 24 252 44 252 92 C252 138 68 110 68 156 C68 200 200 202 286 190"/>
+      <path class="sen2" pathLength="1" d="M34 50 C120 24 252 44 252 92 C252 138 68 110 68 156 C68 200 200 202 286 190"/>
+      <g id="akari"></g>
+      <g id="ten"></g>
+      <circle class="maru" cx="34" cy="50" r="6"/>
+      <circle class="maru" cx="286" cy="190" r="6"/>
+      <text x="26" y="30">SNSで、あなたを知る</text>
+      <text x="294" y="218" text-anchor="end">買う</text>
+    </svg>
+    <p style="margin-top:18px">で、この導線設計の強さって、<br>フォロワー数の大小は、あまり関係ないんです。</p>
+    <p class="small">なぜかは、動画の中で、ちゃんとお話しします。</p>
+  </div>
+</section>
+
 <section>
   <div class="wrap fade">
     <h2>15分の動画で、<em>わかること</em></h2>
@@ -34,22 +96,24 @@
   </div>
 </section>
 
-<section>
+<section id="touroku">
   <div class="wrap fade">
-    <h2>かかる時間と、要るもの</h2>
-    <div class="pair">
-      <div><b>15分ほど</b><span>ちょっとだけ、はみ出します</span></div>
-      <div><b>メールアドレスだけ</b><span>お金は、かかりません</span></div>
-    </div>
-    <p class="small" style="margin-top:16px">生放送ではありません。登録したら、すぐに、いつでも見られます。</p>
+    <div class="touroku">
+      <h2>かかる時間と、要るもの</h2>
+      <div class="pair">
+        <div><b>15分ほど</b><span>ちょっとだけ、はみ出します</span></div>
+        <div><b>メールアドレスだけ</b><span>お金は、かかりません</span></div>
+      </div>
+      <p class="small" style="margin-top:16px">生放送ではありません。登録したら、すぐに、いつでも見られます。</p>
 
-    <form id="f" novalidate>
-      <label for="em">メールアドレス</label>
-      <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
-      <button class="btn" id="go" type="submit">15分の動画を見る</button>
-      <p class="msg" id="msg" role="status"></p>
-      <p class="small">動画のページを、このアドレスにもお送りします。そのあと、とーるからのメールをお届けすることがあります。メールは、いつでも止められます。<br>登録すると、<a href="/legal/terms.html">利用規約</a>と<a href="/legal/privacy.html">プライバシーポリシー</a>に同意したことになります。</p>
-    </form>
+      <form id="f" novalidate>
+        <label for="em">メールアドレス</label>
+        <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn" id="go" type="submit">15分の動画を見る</button>
+        <p class="msg" id="msg" role="status"></p>
+        <p class="small">動画のページを、このアドレスにもお送りします。そのあと、とーるからのメールをお届けすることがあります。メールは、いつでも止められます。<br>登録すると、<a href="/legal/terms.html">利用規約</a>と<a href="/legal/privacy.html">プライバシーポリシー</a>に同意したことになります。</p>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -70,15 +134,127 @@
   <a href="/legal/privacy.html">プライバシーポリシー</a><a href="/legal/tokusho.html">特定商取引法に基づく表記</a>
 </footer>
 
+<div class="sticky" id="sticky"><a href="#touroku">15分の動画を見る<small>メールアドレスだけ。お金は、かかりません。</small></a></div>
+
 <script src="config.js"></script>
 <script>
 (function(){
   var C = window.MICHI || {};
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var IO = 'IntersectionObserver' in window;
+
+  /* 案内の動画 */
   var v = document.getElementById('annai');
   v.src = C.annai; if (C.annaiPoster) v.poster = C.annaiPoster;
-  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.15}) : null;
+
+  /* スクロールで、ふわっと出す */
+  var io = IO ? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.15}) : null;
   document.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
 
+  /* いちばん上の、読み進みの線 */
+  var pg = document.getElementById('prog'), tick = false;
+  function onS(){ if (tick) return; tick = true; requestAnimationFrame(function(){ var h = document.documentElement, m = h.scrollHeight - h.clientHeight; pg.style.transform = 'scaleX(' + (m > 0 ? Math.min(1, (window.pageYOffset || h.scrollTop) / m) : 0) + ')'; tick = false; }); }
+  addEventListener('scroll', onS, {passive:true}); onS();
+
+  /* ヒーローの、舞う粒 */
+  var cv = document.getElementById('tsubu');
+  if (cv && cv.getContext && !RM && IO) (function(){
+    var x = cv.getContext('2d'), W = 0, H = 0, D = Math.min(2, window.devicePixelRatio || 1), P = [], on = false, raf = 0, t0 = 0;
+    function size(){ W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D; x.setTransform(D,0,0,D,0,0); }
+    function mk(){ return {x:Math.random()*W, y:Math.random()*H, r:.5+Math.random()*1.3, v:.05+Math.random()*.16, p:Math.random()*6.28, s:.4+Math.random()*.9, a:Math.random()<.12}; }
+    function draw(t){
+      var dt = Math.min(50, t - t0); t0 = t; x.clearRect(0,0,W,H);
+      for (var i = 0; i < P.length; i++){
+        var p = P[i]; p.y -= p.v*dt*.06; p.x += p.v*dt*.025; p.p += .0016*dt*p.s;
+        if (p.y < -4){ p.y = H + 4; p.x = Math.random()*W; } if (p.x > W + 4) p.x = -4;
+        var al = .16 + .34*(.5 + .5*Math.sin(p.p));
+        x.fillStyle = (p.a ? 'rgba(216,68,46,' : 'rgba(236,227,208,') + al.toFixed(3) + ')';
+        x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.2832); x.fill();
+      }
+      if (on) raf = requestAnimationFrame(draw);
+    }
+    size(); for (var i = 0; i < 46; i++) P.push(mk());
+    addEventListener('resize', size);
+    new IntersectionObserver(function(es){ on = es[0].isIntersecting; cancelAnimationFrame(raf); if (on){ t0 = performance.now(); raf = requestAnimationFrame(draw); } }).observe(cv);
+  })();
+
+  /* 図1：告知した日だけ売れる月／道がある月 */
+  (function(){
+    var zu = document.getElementById('zu1'); if (!zu) return;
+    var NS = 'http://www.w3.org/2000/svg', g = document.getElementById('bars'), mg = document.getElementById('mks'), cur = document.getElementById('cur'), cap = document.getElementById('cap1');
+    var tabs = zu.querySelectorAll('.zu-tab');
+    var K = {2:.92, 9:.7, 10:.55, 17:1, 24:.78, 25:.5};   /* 告知した日と、その日の高さ */
+    var HB = [.24,.2,.27,.22,.25,.3,.21,.26,.23,.29,.24,.27,.2,.31,.25,.22,.28,.24,.3,.23,.26,.21,.29,.25,.32,.22,.27,.24,.3,.26];
+    var B = [], M = {}, T = [], AKA = '#d8442e', KIN = '#ece3d0', SW = RM ? 0 : 2800;
+    for (var i = 0; i < 30; i++){
+      var r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', (13 + i*9.9).toFixed(1)); r.setAttribute('y', 28); r.setAttribute('width', 6); r.setAttribute('height', 100); r.setAttribute('rx', 1.5);
+      r.setAttribute('class', 'b'); r.setAttribute('fill', '#5a554d'); g.appendChild(r); B.push(r);
+      if (K[i]){ var cx = 16 + i*9.9, m = document.createElementNS(NS, 'path'); m.setAttribute('d', 'M' + (cx-3.5).toFixed(1) + ' 11h7l-3.5 6z'); m.setAttribute('fill', AKA); m.setAttribute('class', 'mk'); mg.appendChild(m); M[i] = m; }
+    }
+    function later(f, ms){ T.push(setTimeout(f, ms)); }
+    function stop(){ for (var i = 0; i < T.length; i++) clearTimeout(T[i]); T = []; }
+    function say(h){ if (RM){ cap.innerHTML = h; return; } cap.classList.add('out'); later(function(){ cap.innerHTML = h; cap.classList.remove('out'); }, 300); }
+    function set(i, s, c){ B[i].style.transform = 'scaleY(' + s + ')'; B[i].setAttribute('fill', c); }
+    function flat(){ for (var i = 0; i < 30; i++) set(i, .025, '#5a554d'); for (var k in M) M[k].classList.remove('on'); }
+    function tab(k){ for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-k') === k); }
+    function sweep(f){
+      if (!SW){ for (var i = 0; i < 30; i++) f(i); return; }
+      cur.style.opacity = .7;
+      for (var j = 0; j < 30; j++) (function(i){ later(function(){ cur.style.transform = 'translateX(' + (i*9.9).toFixed(1) + 'px)'; f(i); }, SW*i/29); })(j);
+      later(function(){ cur.style.opacity = 0; }, SW + 250);
+    }
+    function A(){
+      stop(); tab('a'); flat(); say('告知したら、<em>売れる</em>。');
+      sweep(function(i){ if (K[i]){ set(i, K[i], AKA); M[i].classList.add('on'); } });
+      if (RM) return;
+      later(function(){ say('しなかったら、売れない。'); }, 2000);
+      later(function(){ say('で、月が変わったら、また<em>ゼロ</em>から。'); flat(); }, 4500);
+      later(Bm, 7400);
+    }
+    function Bm(){
+      stop(); tab('b'); flat(); say('告知していない日にも、<em>売れていく</em>。');
+      sweep(function(i){ set(i, HB[i], KIN); });
+      if (RM) return;
+      later(A, 8200);
+    }
+    for (var t = 0; t < tabs.length; t++) tabs[t].addEventListener('click', function(){ (this.getAttribute('data-k') === 'a' ? A : Bm)(); });
+    if (IO && !RM) new IntersectionObserver(function(es){ if (es[0].isIntersecting) A(); else stop(); }, {threshold:.35}).observe(zu);
+    else A();
+  })();
+
+  /* 図2：道ぞいの灯りと、歩いていく粒 */
+  (function(){
+    var mp = document.getElementById('mp'); if (!mp || !mp.getTotalLength) return;
+    var NS = 'http://www.w3.org/2000/svg', L = mp.getTotalLength(), ga = document.getElementById('akari'), gt = document.getElementById('ten');
+    [.26,.51,.76].forEach(function(f, i){
+      var p = mp.getPointAtLength(L*f);
+      [['kasa', 12], ['akari', 3.6]].forEach(function(d){
+        var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); c.setAttribute('r', d[1]); c.setAttribute('class', d[0]); c.style.animationDelay = (i*.9) + 's'; ga.appendChild(c);
+      });
+    });
+    if (RM) return;
+    for (var i = 0; i < 6; i++){
+      var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', i % 3 === 0 ? 3 : 2.3); c.setAttribute('class', 'ten');
+      var am = document.createElementNS(NS, 'animateMotion'); am.setAttribute('dur', '10s'); am.setAttribute('repeatCount', 'indefinite'); am.setAttribute('begin', (-i*1.67).toFixed(2) + 's');
+      var mh = document.createElementNS(NS, 'mpath'); mh.setAttribute('href', '#mp'); mh.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#mp');
+      am.appendChild(mh); c.appendChild(am); gt.appendChild(c);
+    }
+  })();
+
+  /* 下に出るボタン：上のボタンが見えなくなったら出す。登録の欄が見えているあいだは、しまう */
+  (function(){
+    var st = document.getElementById('sticky'), c1 = document.getElementById('cta1'), tk = document.getElementById('touroku'), s1 = false, s2 = false;
+    if (!IO) return;
+    function upd(){ st.classList.toggle('on', s1 && !s2); }
+    /* スマホ（上のボタンを出していない時）は、少し待ってから、ずっと出しておく */
+    function chk(){ if (!c1.offsetParent){ s1 = true; upd(); } }
+    setTimeout(chk, RM ? 0 : 2200); addEventListener('resize', chk);
+    new IntersectionObserver(function(es){ if (!c1.offsetParent) return; s1 = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; upd(); }).observe(c1);
+    new IntersectionObserver(function(es){ s2 = es[0].isIntersecting; upd(); }, {threshold:.12}).observe(tk);
+  })();
+
+  /* 登録 */
   var f = document.getElementById('f'), em = document.getElementById('em'), go = document.getElementById('go'), msg = document.getElementById('msg');
   f.addEventListener('submit', function(ev){
     ev.preventDefault();
