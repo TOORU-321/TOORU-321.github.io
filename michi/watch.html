@@ -119,12 +119,19 @@
   else if (!okT) { showRegular(C.regularAmount); }
   else {
     b.textContent = '読みこんでいます';
-    var done = false, late = setTimeout(function(){ if (!done) { done = true; showRegular(C.regularAmount); } }, 10000);
-    fetch(C.endpoint + '?action=michi_offer&t=' + t + '&_=' + Date.now()).then(function(x){ return x.json(); }).then(function(r){
-      if (done) return; done = true; clearTimeout(late);
-      if (r && r.ok && !r.expired && r.offer_token && r.deadline > r.now) showLimited(r);
-      else showRegular((r && r.regular_amount) || C.regularAmount);
-    }).catch(function(){ if (!done) { done = true; clearTimeout(late); showRegular(C.regularAmount); } });
+    /* 受け口の返事が、ときどき数十秒止まることがある（Google側）。1回7秒で見切って、5回まで打ち直す。
+       10秒で通常の値段に切りかえていた時は、限定の期間の中の人に通常の値段が出てしまっていた。
+       ぜんぶだめだった時だけ、通常の値段を出す */
+    (function offer(n){
+      var ac = ('AbortController' in window) ? new AbortController() : null, over = false;
+      function next(){ if (n < 5) offer(n + 1); else showRegular(C.regularAmount); }
+      var timer = setTimeout(function(){ if (over) return; over = true; if (ac) { try { ac.abort(); } catch (_e) {} } next(); }, 7000);
+      fetch(C.endpoint + '?action=michi_offer&t=' + t + '&_=' + Date.now(), ac ? {signal: ac.signal} : {}).then(function(x){ return x.json(); }).then(function(r){
+        if (over) return; over = true; clearTimeout(timer);
+        if (r && r.ok && !r.expired && r.offer_token && r.deadline > r.now) showLimited(r);
+        else showRegular((r && r.regular_amount) || C.regularAmount);
+      }).catch(function(){ if (over) return; over = true; clearTimeout(timer); next(); });
+    })(1);
   }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.1}) : null;
   document.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });

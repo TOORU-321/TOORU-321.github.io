@@ -306,6 +306,25 @@ html.lin{overflow:hidden}
   /* 登録 */
   var f = document.getElementById('f'), em = document.getElementById('em'), go = document.getElementById('go'), msg = document.getElementById('msg');
 
+  /* 受け口の返事が、ときどき数十秒止まることがある（Google側）。待ちすぎずに、同じ内容を打ち直す。
+     受け口は「同じ人には同じページを返す・メールは送り直さない」作りなので、打ち直しても結果は同じ */
+  function gasJson(url, opt, tries, ms){
+    return new Promise(function(resolve, reject){
+      var n = 0;
+      (function attempt(){
+        n++;
+        var ac = ('AbortController' in window) ? new AbortController() : null, over = false, o = {}, k;
+        for (k in (opt || {})) o[k] = opt[k];
+        if (ac) o.signal = ac.signal;
+        function next(e){ if (n < tries) attempt(); else reject(e); }
+        var timer = setTimeout(function(){ if (over) return; over = true; if (ac) { try { ac.abort(); } catch (_) {} } next(new Error('timeout')); }, ms);
+        fetch(url, o).then(function(r){ return r.json(); })
+          .then(function(d){ if (over) return; over = true; clearTimeout(timer); resolve(d); })
+          .catch(function(e){ if (over) return; over = true; clearTimeout(timer); next(e); });
+      })();
+    });
+  }
+
   /* LINE から来た人：メールは聞かずに、そのまま動画のページへ。
      うまくいかない時（受け口が止まっている・混んでいる・返事が遅い）は、いつもの入口（メールの欄）を見せる */
   (function(){
@@ -315,8 +334,7 @@ html.lin{overflow:hidden}
     if (!lu || !C.endpoint) { back(); return; }
     var late = setTimeout(back, 15000);
     addEventListener('pageshow', function(e){ if (e.persisted) { clearTimeout(late); back(); } });   /* 「戻る」で帰ってきた時は、入口を見せる */
-    fetch(C.endpoint, {method:'POST', body: new URLSearchParams({action:'michi_line', key: C.key || '', lineuid: lu})})
-      .then(function(r){ return r.json(); })
+    gasJson(C.endpoint, {method:'POST', body: new URLSearchParams({action:'michi_line', key: C.key || '', lineuid: lu})}, 3, 9000)
       .then(function(d){
         if (d && d.ok && /^[a-z2-9]{32}$/.test(d.token || '')) {
           if (shown && (em.value || '').trim()) return;          /* 待ちきれずにメールを書きはじめた人は、そのまま */
@@ -339,8 +357,7 @@ html.lin{overflow:hidden}
     try { lu = sessionStorage.getItem('michi_lineuid') || ''; } catch (_) {}
     lu = lu || window.__michiLineUid || '';
     if (lu) body.lineuid = lu;                                   /* LINE から来た人だけ */
-    fetch(C.endpoint, {method:'POST', body: new URLSearchParams(body)})
-      .then(function(r){ return r.json(); })
+    gasJson(C.endpoint, {method:'POST', body: new URLSearchParams(body)}, 3, 12000)
       .then(function(d){
         if (d && d.ok && d.token) { try { if (typeof gtag === 'function') gtag('event', 'michi_lead'); } catch (_) {}   /* 登録できた数（GA4） */
           location.href ='watch.html?t=' + encodeURIComponent(d.token); return; }

@@ -156,7 +156,16 @@
                         : ('&price=' + encodeURIComponent(PRICE)))
               + (EMAIL ? ('&email=' + encodeURIComponent(EMAIL)) : '')
               + '&_=' + Date.now();
-      var r = await fetch(url).then(function(x){ return x.json(); });
+      // 受け口の返事が、ときどき数十秒止まることがある（Google側）。michi の時だけ、12秒で見切って3回まで打ち直す
+      //（決済の準備は何度作っても、払われなかった分は期限で消える）。ほかの講座は、今までどおり1回だけ
+      var r = await (COURSE === 'michi' ? (async function(){
+        for(var n = 1; n <= 3; n++){
+          var ac = ('AbortController' in window) ? new AbortController() : null;
+          var tm = setTimeout(function(){ if(ac){ try{ ac.abort(); }catch(e){} } }, 12000);
+          try{ var j = await fetch(url + '&try=' + n, ac ? {signal: ac.signal} : {}).then(function(x){ return x.json(); }); clearTimeout(tm); return j; }
+          catch(e){ clearTimeout(tm); if(n === 3) throw e; }
+        }
+      })() : fetch(url).then(function(x){ return x.json(); }));
       if(!r || !r.ok || !r.client_secret){ cont.innerHTML = '<div class="pay-msg err">決済の準備に失敗しました。時間をおいて再度お試しください。</div>'; return; }
       _lastSessionId = r.session_id || '';
       if(_checkout){ try{ _checkout.destroy(); }catch(e){} _checkout = null; }
