@@ -25,6 +25,20 @@
  "primaryImageOfPage":"https://columns.l-mine.com/michi/img/ogp.jpg",
  "isPartOf":{"@type":"WebSite","name":"L-MINE","url":"https://columns.l-mine.com/"}}
 </script>
+<!-- 2026-12-10 LINE（プロライン）から来た人：?lineuid= を受け取って、アドレスからは消す（計測に uid を乗せないよう、計測の前に置く）。
+     登録のときに一緒に送り、サーバー側で「登録した人」をリマインドから外す -->
+<script>
+(function(){
+  try {
+    var q = new URLSearchParams(location.search), u = q.get('lineuid');
+    if (u === null) return;
+    if (/^[A-Za-z0-9_-]{1,64}$/.test(u)) { window.__michiLineUid = u; try { sessionStorage.setItem('michi_lineuid', u); } catch (_) {} }
+    q.delete('lineuid');
+    var s = q.toString();
+    history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+  } catch (_) {}
+})();
+</script>
 <!-- Google tag (gtag.js)：ほかのLPと同じ。本番ドメインだけ数える -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLV00VTDZL"></script>
 <script>
@@ -289,7 +303,11 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a)) { msg.textContent = 'メールアドレスを、もう一度見てみてください。'; em.focus(); return; }
     if (!C.endpoint) { msg.textContent = 'ただいま準備中です。もう少しだけ、お待ちください。'; return; }
     go.disabled = true; go.textContent = '送っています…'; msg.textContent = '';
-    fetch(C.endpoint, {method:'POST', body: new URLSearchParams({action: C.action, key: C.key || '', email: a})})
+    var body = {action: C.action, key: C.key || '', email: a}, lu = '';
+    try { lu = sessionStorage.getItem('michi_lineuid') || ''; } catch (_) {}
+    lu = lu || window.__michiLineUid || '';
+    if (lu) body.lineuid = lu;                                   /* LINE から来た人だけ */
+    fetch(C.endpoint, {method:'POST', body: new URLSearchParams(body)})
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (d && d.ok && d.token) { try { if (typeof gtag === 'function') gtag('event', 'michi_lead'); } catch (_) {}   /* 登録できた数（GA4） */
