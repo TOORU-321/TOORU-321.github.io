@@ -88,7 +88,8 @@
   function buyOn(amount, offerToken){
     b.href = '/buy.html?course=' + encodeURIComponent(C.course) + (offerToken ? '&offer_token=' + encodeURIComponent(offerToken) : '')
            + '&mode=payment&amount=' + amount + '&name=' + encodeURIComponent(C.courseName || '')
-           + (okT ? '&mt=' + t : '');                 // このページのトークン（買った印を残す・LINEの人には「購入ありがとう」を届けるため）
+           + (okT ? '&mt=' + t : '')                  // このページのトークン（買った印を残す・LINEの人には「購入ありがとう」を届けるため）
+           + '&back=' + encodeURIComponent('https://columns.l-mine.com/app/?p=mypage');   // 買ったあとの「アプリを開く」を、マイページ（受講中のコンテンツ）へ
     live = true; b.classList.remove('off'); b.removeAttribute('aria-disabled'); b.textContent = '続きの動画を見る';
   }
   function showRegular(amount){                       // 通常の値段（期限のあと／メールのリンク以外から開いた時）
