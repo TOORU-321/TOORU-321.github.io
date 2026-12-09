@@ -882,6 +882,9 @@ FIXED_PAGES = [
     ("shindan-type/index.html", "shindan-type/"), # SNSの伝わり方タイプ診断LP
     ("app/index.html", "app/"),                   # エルラボ＋（無料入口・ゲスト参加可）
     ("legal/index.html", "legal/"),               # 運営者情報・法的情報（信頼性の土台）
+    # 2026-12-09 追加：行動経済学検定の対策ページ（AI検索・GEO の受け皿）。
+    # Cloudflare Pages が .html を拡張子なしへ308するので、canonical・sitemap とも拡張子なしで揃える。
+    ("kodo-keizaigaku-kentei.html", "kodo-keizaigaku-kentei"),
 ]
 
 def build_sitemap(cols, pages):
