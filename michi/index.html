@@ -5,7 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>告知した日しか売れない方へ｜告知していない日にも売れていく「道」の考え方（15分の動画）</title>
 <meta name="description" content="SNSで商品を売っている方へ。告知していない日にも商品が売れていく「道」の考え方を、15分ほどの動画にまとめました。メールアドレスだけで、すぐに見られます。">
-<meta name="robots" content="noindex">
+<!-- 2026-12-09 検索に出す（とーる指示「ネット検索で引っかかるように」）。出すのはこの入口だけ。watch・next は noindex のまま -->
+<link rel="canonical" href="https://columns.l-mine.com/michi/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="L-MINE">
+<meta property="og:url" content="https://columns.l-mine.com/michi/">
+<meta property="og:title" content="告知した日しか売れない方へ｜告知していない日にも売れていく「道」の考え方">
+<meta property="og:description" content="告知したら、売れる。しなかったら、売れない。で、月が変わったら、またゼロから。告知していない日にも商品が売れていく「道」の考え方を、15分ほどの動画にまとめました。">
+<meta property="og:image" content="https://columns.l-mine.com/michi/img/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage",
+ "url":"https://columns.l-mine.com/michi/",
+ "name":"告知した日しか売れない方へ｜告知していない日にも売れていく「道」の考え方（15分の動画）",
+ "description":"SNSで商品を売っている方へ。告知していない日にも商品が売れていく「道」の考え方を、15分ほどの動画にまとめました。メールアドレスだけで、すぐに見られます。",
+ "inLanguage":"ja",
+ "primaryImageOfPage":"https://columns.l-mine.com/michi/img/ogp.jpg",
+ "isPartOf":{"@type":"WebSite","name":"L-MINE","url":"https://columns.l-mine.com/"}}
+</script>
+<!-- Google tag (gtag.js)：ほかのLPと同じ。本番ドメインだけ数える -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TLV00VTDZL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  if (/(^|\.)l-mine\.com$/.test(location.hostname)) gtag('config', 'G-TLV00VTDZL');
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&display=swap">
@@ -265,7 +292,8 @@
     fetch(C.endpoint, {method:'POST', body: new URLSearchParams({action: C.action, key: C.key || '', email: a})})
       .then(function(r){ return r.json(); })
       .then(function(d){
-        if (d && d.ok && d.token) { location.href = 'watch.html?t=' + encodeURIComponent(d.token); return; }
+        if (d && d.ok && d.token) { try { if (typeof gtag === 'function') gtag('event', 'michi_lead'); } catch (_) {}   /* 登録できた数（GA4） */
+          location.href ='watch.html?t=' + encodeURIComponent(d.token); return; }
         var e = new Error('ng'); e.limit = !!(d && d.error === 'limit'); throw e;
       })
       .catch(function(e){ go.disabled = false; go.textContent = '15分の動画を見る'; msg.textContent = (e && e.limit) ? 'ただいま混み合っています。しばらくしてから、もう一度お試しください。' : 'うまく送れませんでした。少しおいて、もう一度お試しください。'; });

@@ -885,6 +885,9 @@ FIXED_PAGES = [
     # 2026-12-09 追加：行動経済学検定の対策ページ（AI検索・GEO の受け皿）。
     # Cloudflare Pages が .html を拡張子なしへ308するので、canonical・sitemap とも拡張子なしで揃える。
     ("kodo-keizaigaku-kentei.html", "kodo-keizaigaku-kentei"),
+    # 2026-12-09 追加：「道」の導線の入口（告知した日しか売れない方へ）。
+    # 検索に出すのは入口だけ。watch.html・next.html は noindex のままなので載せない。
+    ("michi/index.html", "michi/"),
 ]
 
 def build_sitemap(cols, pages):
