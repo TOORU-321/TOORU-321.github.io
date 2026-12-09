@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自分の商品でも、この道を作ってみたい方へ｜マンツーマンのご相談</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="michi.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="to">最後まで見てくださった方へ</span>
+    <h1 style="font-size:clamp(26px,7vw,42px)">自分の商品でも、<br>この<em>道</em>を作ってみたい方へ</h1>
+    <p class="lead">入口のページ。15分の動画。小さな商品の動画。届いたメール。<br>ここまで、ぜんぶ、AIが作りました。</p>
+    <p class="lead">僕がやったのは、「こういう話にしたい」と伝えること、<br>できたものを見て直してもらうこと、<br>決済のボタンをひとつ渡すこと、の3つです。</p>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap fade">
+    <h2>こっちは、<em>本人</em>が出てきます</h2>
+    <p>動画でお話ししたとおり、道は、3本の動画だけで作れます。<br>なので、この先は、要る方だけで大丈夫です。</p>
+    <p>「自分の商品と、自分の言葉で、この道を作りたい」<br>「AIに作らせる所まで、一緒にやってほしい」</p>
+    <p>そう思った方は、マンツーマンで、一緒に作ります。<br>まずは、いまの状況を聞かせてください。</p>
+    <ul class="naka">
+      <li><b>一緒にやること</b><span>入口のページ・15分の動画・小さな商品を、あなたの商品と、あなたの言葉で</span></li>
+      <li><b>進め方</b><span id="susume">準備中です（公開前に、とーるが決めます）</span></li>
+      <li><b>費用</b><span id="hiyou">準備中です（公開前に、とーるが決めます）</span></li>
+    </ul>
+    <div class="box" style="margin-top:26px;text-align:center">
+      <a class="btn off" id="sd" href="#" aria-disabled="true">準備中です</a>
+      <p class="small" style="margin:12px 0 0">売りこみは、しません。合わなそうなら、その場でそうお伝えします。</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a href="/legal/privacy.html">プライバシーポリシー</a><a href="/legal/tokusho.html">特定商取引法に基づく表記</a>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var C = window.MICHI || {};
+  var b = document.getElementById('sd');
+  if (C.soudanUrl) { b.href = C.soudanUrl; b.classList.remove('off'); b.removeAttribute('aria-disabled'); b.textContent = 'まずは、話してみる'; }
+  else { b.addEventListener('click', function(e){ e.preventDefault(); }); }
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.1}) : null;
+  document.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
+})();
+</script>
+</body>
+</html>

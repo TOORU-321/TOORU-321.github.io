@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15分の動画｜告知していない日にも売れていく「道」の考え方</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="michi.css">
+</head>
+<body>
+
+<header class="hero" style="padding-bottom:12px">
+  <div class="wrap">
+    <span class="to">ご登録、ありがとうございます</span>
+    <h1 style="font-size:clamp(24px,6.4vw,38px)">告知していない日にも<br>売れていく、<em>「道」</em>の考え方</h1>
+    <div class="video" id="hon"></div>
+    <p class="note">いつでも見られます。お茶でも飲みながら、気楽にどうぞ。</p>
+  </div>
+</header>
+
+<main>
+<section id="tsuzuki">
+  <div class="wrap fade">
+    <span class="to">動画の最後でお話しした、続きです</span>
+    <h2>3つの部品の、<em>作り方</em></h2>
+    <p>15分の動画は、考え方の話でした。<br>続きの動画では、部品ごとに、作る順番でお話ししています。</p>
+    <ul class="naka">
+      <li><b>① 入口のページ</b><span>何を書いて、SNSのどこに置くのか</span></li>
+      <li><b>② 15分の動画</b><span>何を、どの順番で話すのか</span></li>
+      <li><b>③ 小さな商品と、その先</b><span>何を選んで、その先を、どうつなぐのか</span></li>
+    </ul>
+    <p class="small" style="margin-top:14px">動画は、専用の視聴ページ（アプリ）で、買ってすぐに見られます。</p>
+
+    <div class="box" style="margin-top:26px;text-align:center">
+      <p style="margin:0 0 4px;font-family:var(--min);font-size:clamp(18px,4.8vw,22px);line-height:1.6;font-weight:700">ローンチ依存から<br>脱却する3ステップ</p>
+      <p class="small" style="margin:0 0 14px">告知していない日にも売れていく「道」の作り方</p>
+      <p class="small" style="margin:0">続きの動画（上の3つ）</p>
+      <p class="small" id="gentei" style="margin:14px 0 0;color:var(--kin)" hidden>このページを最初に開いてから<br>24時間は、この値段です。</p>
+      <p class="price" id="price"></p>
+      <p class="small" id="kigen" style="margin:0 0 4px" hidden></p>
+      <a class="btn off" id="buy" href="#" aria-disabled="true">準備中です</a>
+      <p class="small" style="margin:12px 0 0">このページと15分の動画は、このあとも、いつでも開けます。<br>いまの売り方で、とくに困っていない方には、要らないと思います。</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a href="/legal/privacy.html">プライバシーポリシー</a><a href="/legal/tokusho.html">特定商取引法に基づく表記</a>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var C = window.MICHI || {};
+  var box = document.getElementById('hon');
+  var f = null, v = null;
+  if (C.honUid && C.streamHost) {
+    f = document.createElement('iframe');
+    f.src = 'https://' + C.streamHost + '/' + C.honUid + '/iframe?preload=metadata';
+    f.allow = 'accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;';
+    f.allowFullscreen = true; f.title = '15分の動画';
+    box.appendChild(f);
+  } else {
+    v = document.createElement('video');
+    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = C.honPreview;
+    box.appendChild(v);
+  }
+  /* 開いた・見たの印（次の日のメールを、見た人には送らないため）。トークンが無い・受け口が未設定なら何もしない */
+  var t = (new URLSearchParams(location.search).get('t') || '').trim();
+  var okT = /^[a-z2-9]{32}$/.test(t) && !!C.endpoint, told = false;
+  function ping(seen){ try{ fetch(C.endpoint + '?action=michi_check&t=' + t + (seen ? '&seen=1' : '')).catch(function(){}); }catch(_e){} }
+  function seenAt(sec){ if (!told && sec >= 300) { told = true; if (okT) ping(true); } }   // 5分見たら「見た」
+  if (v) v.addEventListener('timeupdate', function(){ seenAt(v.currentTime); });
+  if (f && okT) {
+    var s = document.createElement('script');
+    s.src = 'https://embed.cloudflarestream.com/embed/sdk.latest.js';
+    s.onload = function(){ try{ var pl = window.Stream(f); pl.addEventListener('timeupdate', function(){ seenAt(pl.currentTime); }); }catch(_e){} };
+    document.head.appendChild(s);
+  }
+  /* ── 値段とボタン ──
+     このページを最初に開いた時から24時間は限定の値段、そのあとは通常の値段。
+     「いつ開いたか」と「どっちの値段で決済するか」は、サーバー側が決める（ここは表示だけ）。 */
+  var elP = document.getElementById('price'), elG = document.getElementById('gentei'), elK = document.getElementById('kigen');
+  var b = document.getElementById('buy'), live = false, tick = null;
+  b.addEventListener('click', function(e){ if (!live) e.preventDefault(); });
+  function yen(n){ return Number(n).toLocaleString('ja-JP') + '円（税込）'; }
+  function buyOn(amount, offerToken){
+    b.href = '/buy.html?course=' + encodeURIComponent(C.course) + (offerToken ? '&offer_token=' + encodeURIComponent(offerToken) : '')
+           + '&mode=payment&amount=' + amount + '&name=' + encodeURIComponent(C.courseName || '');
+    live = true; b.classList.remove('off'); b.removeAttribute('aria-disabled'); b.textContent = '続きの動画を見る';
+  }
+  function showRegular(amount){                       // 通常の値段（期限のあと／メールのリンク以外から開いた時）
+    if (tick) { clearInterval(tick); tick = null; }
+    elG.hidden = true; elK.hidden = true;
+    elP.textContent = yen(amount);
+    buyOn(amount, '');
+  }
+  function showLimited(r){                            // 限定の値段と、期限
+    var skew = r.now - Date.now();                    // 端末の時計がずれていても、残り時間はサーバーの時刻で数える
+    var dp = {};                                      // 期限は、どの国の端末で開いても日本時間で出す
+    new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(r.deadline)).forEach(function(x){ dp[x.type] = x.value; });
+    var day = dp.month + '月' + dp.day + '日（' + dp.weekday + '）' + dp.hour + ':' + dp.minute;
+    function draw(){
+      var left = r.deadline - (Date.now() + skew);
+      if (left <= 0) { showRegular(r.regular_amount); return; }
+      var m = Math.ceil(left / 60000), h = Math.floor(m / 60);
+      elK.textContent = day + ' まで（あと ' + (h > 0 ? h + '時間 ' : '') + (m % 60) + '分）。そのあとは、' + yen(r.regular_amount) + 'になります。';
+    }
+    elG.hidden = false; elK.hidden = false;
+    elP.textContent = yen(r.limited_amount);
+    buyOn(r.limited_amount, r.offer_token);
+    draw(); tick = setInterval(draw, 20000);
+  }
+  if (!C.course) { /* 準備中のまま */ }
+  else if (!okT) { showRegular(C.regularAmount); }
+  else {
+    b.textContent = '読みこんでいます';
+    var done = false, late = setTimeout(function(){ if (!done) { done = true; showRegular(C.regularAmount); } }, 10000);
+    fetch(C.endpoint + '?action=michi_offer&t=' + t + '&_=' + Date.now()).then(function(x){ return x.json(); }).then(function(r){
+      if (done) return; done = true; clearTimeout(late);
+      if (r && r.ok && !r.expired && r.offer_token && r.deadline > r.now) showLimited(r);
+      else showRegular((r && r.regular_amount) || C.regularAmount);
+    }).catch(function(){ if (!done) { done = true; clearTimeout(late); showRegular(C.regularAmount); } });
+  }
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.1}) : null;
+  document.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
+})();
+</script>
+</body>
+</html>

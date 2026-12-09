@@ -1,0 +1,46 @@
+/* 「道」の導線 共通の見た目：黒・生成り・朱（動画の黒い図解と同じ） */
+:root{--bg:#0b0b0c;--panel:#151517;--line:#2f2d2a;--kin:#ece3d0;--dim:#9a9286;--aka:#d8442e;--min:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;--go:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--kin);font-family:var(--go);line-height:1.9;font-size:16px}
+a{color:var(--kin)}
+.wrap{max-width:720px;margin:0 auto;padding:0 22px}
+.hero{padding:56px 0 28px;text-align:center;background:radial-gradient(ellipse at 50% 30%,#1b1b1e 0,#0b0b0c 70%)}
+.to{display:inline-block;font-size:14px;letter-spacing:.2em;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:22px}
+h1{font-family:var(--min);font-weight:600;font-size:clamp(30px,8.2vw,52px);line-height:1.45;margin:0 0 18px;letter-spacing:.04em}
+h1 em,h2 em,.big em{font-style:normal;color:var(--aka)}
+.lead{color:#cfc6b4;margin:0 auto 8px;max-width:30em}
+h2{font-family:var(--min);font-weight:600;font-size:clamp(22px,5.6vw,30px);line-height:1.6;margin:0 0 18px;letter-spacing:.04em}
+section{padding:44px 0;border-top:1px solid var(--line)}
+.video{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:26px 0 10px}
+.video video,.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.note{font-size:13px;color:var(--dim);text-align:center;margin:6px 0 0}
+ol.san{list-style:none;margin:0;padding:0;counter-reset:n}
+ol.san li{counter-increment:n;display:flex;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);font-family:var(--min);font-size:clamp(18px,4.8vw,22px)}
+ol.san li::before{content:counter(n);flex:0 0 34px;height:34px;border-radius:50%;border:1px solid var(--aka);color:var(--aka);font-family:var(--go);font-size:15px;display:flex;align-items:center;justify-content:center;transform:translateY(-2px)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 12px;text-align:center}
+.pair b{display:block;font-family:var(--min);font-size:clamp(20px,5.4vw,26px);font-weight:600}
+.pair span{font-size:13px;color:var(--dim)}
+@media (max-width:460px){.pair{grid-template-columns:1fr}}
+form{margin:26px 0 0}
+label{display:block;font-size:14px;color:var(--dim);margin-bottom:8px}
+input[type=email]{width:100%;font-size:18px;padding:16px 14px;border-radius:8px;border:1px solid #4a4640;background:#101012;color:var(--kin)}
+input[type=email]:focus{outline:2px solid var(--aka);outline-offset:1px}
+.btn{display:block;width:100%;margin-top:14px;padding:18px 12px;font-size:18px;font-weight:700;letter-spacing:.06em;color:#fff;background:var(--aka);border:0;border-radius:8px;cursor:pointer;text-align:center;text-decoration:none;font-family:var(--go)}
+.btn[disabled],.btn.off{background:#3a3835;color:#8d867b;cursor:default}
+.msg{min-height:1.8em;font-size:14px;margin:10px 0 0;color:#e9b3a8;text-align:center}
+.small{font-size:13px;color:var(--dim)}
+.by{display:flex;gap:16px;align-items:center}
+.by img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px 20px}
+.price{font-family:var(--min);font-size:clamp(28px,7.5vw,40px);margin:6px 0 2px}
+ul.naka{margin:0;padding:0;list-style:none}
+ul.naka li{padding:14px 0;border-bottom:1px solid var(--line)}
+ul.naka b{display:block;font-family:var(--min);font-size:19px;font-weight:600}
+ul.naka span{font-size:14px;color:#bdb4a3}
+footer{border-top:1px solid var(--line);padding:26px 0 60px;font-size:12px;color:var(--dim);text-align:center}
+footer a{color:var(--dim);margin:0 8px}
+.fade{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.fade.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;transition:none}}

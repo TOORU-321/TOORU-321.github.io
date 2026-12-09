@@ -55,6 +55,7 @@
       <div class="emailnote" id="emailNote" style="display:none"></div>
       <button class="cta" id="buyBtn" onclick="openCheckout()">購入手続きへ進む →</button>
     </div>
+    <div class="emailnote" id="priceNote" style="display:none"></div>
     <div id="embedded-checkout"></div>
     <div id="payDone">
       <div class="mk">✓</div>
@@ -92,6 +93,11 @@
   var AMOUNT= (q.get('amount')|| '').trim();
   var EMAIL = (q.get('email') || '').trim().toLowerCase();
   if(!/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(EMAIL)) EMAIL = '';   // メール以外の文字列は捨てる（画面への埋め込み対策）
+  // 期間限定の価格がある講座：講座のキーだけ渡す。どの価格で決済するかは、サーバー側が期限を見て決める（price は使わない）
+  var COURSE = (q.get('course') || '').trim().toLowerCase();
+  if(!/^[a-z0-9_]{1,24}$/.test(COURSE)) COURSE = '';
+  var OFFER  = (q.get('offer_token') || '').trim();
+  if(!/^[A-Za-z0-9._\-]{10,240}$/.test(OFFER)) OFFER = '';
   // 戻り先・購入後の遷移先は自分のサイト（l-mine.com とそのサブドメイン、または同じサイト内のパス）だけ許可する
   function safeDest(u){
     u = String(u || '').trim(); if(!u) return '';
@@ -124,7 +130,7 @@
     if(EMAIL){ en.innerHTML = 'ご登録メール：<b>' + EMAIL + '</b><br>このメールに視聴権が反映されます'; en.style.display = 'block'; }
     var back = document.getElementById('backLink'); if(back) back.setAttribute('href', BACK);
     var da = document.getElementById('doneApp'); if(da) da.setAttribute('href', BACK);
-    if(!PRICE){ showErr('決済情報が指定されていません。アプリからやり直してください。'); }
+    if(!PRICE && !COURSE){ showErr('決済情報が指定されていません。アプリからやり直してください。'); }
   })();
 
   function showErr(msg){
@@ -134,7 +140,7 @@
 
   var _stripe = null, _checkout = null, _lastSessionId = '';
   async function openCheckout(){
-    if(!PRICE) return;
+    if(!PRICE && !COURSE) return;
     var head = document.getElementById('buyHead');
     var cont = document.getElementById('embedded-checkout');
     head.style.display = 'none';
@@ -143,7 +149,8 @@
       if(typeof Stripe === 'undefined'){ cont.innerHTML = '<div class="pay-msg err">決済モジュールを読み込めませんでした。時間をおいて再度お試しください。</div>'; return; }
       if(!_stripe){ _stripe = Stripe(STRIPE_PK); }
       var url = CHECKOUT_GAS + '?action=create_checkout&mode=' + encodeURIComponent(MODE)
-              + '&price=' + encodeURIComponent(PRICE)
+              + (COURSE ? ('&course=' + encodeURIComponent(COURSE) + (OFFER ? ('&offer_token=' + encodeURIComponent(OFFER)) : ''))
+                        : ('&price=' + encodeURIComponent(PRICE)))
               + (EMAIL ? ('&email=' + encodeURIComponent(EMAIL)) : '')
               + '&_=' + Date.now();
       var r = await fetch(url).then(function(x){ return x.json(); });
@@ -151,6 +158,15 @@
       _lastSessionId = r.session_id || '';
       if(_checkout){ try{ _checkout.destroy(); }catch(e){} _checkout = null; }
       cont.innerHTML = '';
+      // 期間限定の価格の期限がすぎていた時：画面に出していた金額とちがうので、決済フォームの上でひとこと伝える
+      var pn = document.getElementById('priceNote');
+      if(pn){
+        var shown = Number(String(AMOUNT).replace(/[^\d]/g, '')) || 0;
+        if(COURSE && r.expired && Number(r.amount) > 0 && Number(r.amount) !== shown){
+          pn.textContent = '限定の価格の期間が終わっているため、通常の価格（' + fmtPrice(String(r.amount)) + '・税込）でのお手続きになります。';
+          pn.style.display = 'block';
+        } else { pn.style.display = 'none'; }
+      }
       _checkout = await _stripe.initEmbeddedCheckout({
         clientSecret: r.client_secret,
         onComplete: function(){

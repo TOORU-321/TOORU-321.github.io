@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>告知した日しか売れない方へ｜告知していない日にも売れていく「道」の考え方（15分の動画）</title>
+<meta name="description" content="SNSで商品を売っている方へ。告知していない日にも商品が売れていく「道」の考え方を、15分ほどの動画にまとめました。メールアドレスだけで、すぐに見られます。">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="michi.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="to">SNSで、商品を売っている方へ</span>
+    <h1>告知した日しか<br><em>売れない</em>方へ</h1>
+    <p class="lead">告知したら、売れる。しなかったら、売れない。<br>で、月が変わったら、またゼロから。</p>
+    <p class="lead">それ、がんばりが足りないんじゃないです。<br>まずは、2分半の案内をどうぞ。</p>
+    <div class="video"><video id="annai" controls playsinline preload="none"></video></div>
+    <p class="note">音が出ます（2分22秒）</p>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap fade">
+    <h2>15分の動画で、<em>わかること</em></h2>
+    <ol class="san">
+      <li>毎日、告知しなくていい理由</li>
+      <li>仕組みが、じつは小さく作れる理由</li>
+      <li>フォロワーが少なくても、売りこまなくても、いい理由</li>
+    </ol>
+    <p class="small" style="margin-top:16px">途中で、かんたんな練習が3問あります。直感で答えるだけです。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap fade">
+    <h2>かかる時間と、要るもの</h2>
+    <div class="pair">
+      <div><b>15分ほど</b><span>ちょっとだけ、はみ出します</span></div>
+      <div><b>メールアドレスだけ</b><span>お金は、かかりません</span></div>
+    </div>
+    <p class="small" style="margin-top:16px">生放送ではありません。登録したら、すぐに、いつでも見られます。</p>
+
+    <form id="f" novalidate>
+      <label for="em">メールアドレス</label>
+      <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+      <button class="btn" id="go" type="submit">15分の動画を見る</button>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="small">動画のページを、このアドレスにもお送りします。そのあと、とーるからのメールをお届けすることがあります。メールは、いつでも止められます。<br>登録すると、<a href="/legal/terms.html">利用規約</a>と<a href="/legal/privacy.html">プライバシーポリシー</a>に同意したことになります。</p>
+    </form>
+  </div>
+</section>
+
+<section>
+  <div class="wrap fade">
+    <div class="by">
+      <img src="/assets/toru-yoko.jpg" alt="とーる" loading="lazy">
+      <div>
+        <b style="font-family:var(--min);font-size:20px">とーる</b>
+        <p class="small" style="margin:4px 0 0">行動経済学検定 1級（第1回）。協会で、講座や検定を作っています。猫が好きです。くわしい自慢は、動画の中で。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a href="/legal/privacy.html">プライバシーポリシー</a><a href="/legal/tokusho.html">特定商取引法に基づく表記</a>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var C = window.MICHI || {};
+  var v = document.getElementById('annai');
+  v.src = C.annai; if (C.annaiPoster) v.poster = C.annaiPoster;
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.15}) : null;
+  document.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
+
+  var f = document.getElementById('f'), em = document.getElementById('em'), go = document.getElementById('go'), msg = document.getElementById('msg');
+  f.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var a = (em.value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a)) { msg.textContent = 'メールアドレスを、もう一度見てみてください。'; em.focus(); return; }
+    if (!C.endpoint) { msg.textContent = 'ただいま準備中です。もう少しだけ、お待ちください。'; return; }
+    go.disabled = true; go.textContent = '送っています…'; msg.textContent = '';
+    fetch(C.endpoint, {method:'POST', body: new URLSearchParams({action: C.action, key: C.key || '', email: a})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.ok && d.token) { location.href = 'watch.html?t=' + encodeURIComponent(d.token); return; }
+        var e = new Error('ng'); e.limit = !!(d && d.error === 'limit'); throw e;
+      })
+      .catch(function(e){ go.disabled = false; go.textContent = '15分の動画を見る'; msg.textContent = (e && e.limit) ? 'ただいま混み合っています。しばらくしてから、もう一度お試しください。' : 'うまく送れませんでした。少しおいて、もう一度お試しください。'; });
+  });
+})();
+</script>
+</body>
+</html>
