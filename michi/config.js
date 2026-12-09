@@ -22,5 +22,5 @@ window.MICHI = {
   course: "michi",
   courseName: "ローンチ依存から脱却する3ステップ",
   regularAmount: 3300,   /* 通常の値段。サーバーに聞けなかった時の表示用（決済の金額は、いつもサーバー側が決める） */
-  soudanUrl: ""
+  soudanUrl: "/michi/soudan.html"   /* 2026-12-09 相談の申し込みページ（GAS の michi_soudan へ送る） */
 };
