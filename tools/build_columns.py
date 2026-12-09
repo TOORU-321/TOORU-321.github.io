@@ -876,6 +876,12 @@ FIXED_PAGES = [
     "book-intro-dark.html",           # KINDLE小説
     "kiso_quiz.html",                 # 行動経済学クイズ（2級・基礎コース）
     "ouyou_quiz.html",                # 行動経済学クイズ（1級・応用コース）
+    # 2026-12-09 追加：noindexが無く、検索に出して価値があるのに載っていなかったもの。
+    "books.html",                     # 著書一覧（著者の専門性＝AI検索が見るところ）
+    ("hitblow/index.html", "hitblow/"),           # ニャット＆ブロー（公開ゲーム）
+    ("shindan-type/index.html", "shindan-type/"), # SNSの伝わり方タイプ診断LP
+    ("app/index.html", "app/"),                   # エルラボ＋（無料入口・ゲスト参加可）
+    ("legal/index.html", "legal/"),               # 運営者情報・法的情報（信頼性の土台）
 ]
 
 def build_sitemap(cols, pages):
