@@ -4,7 +4,7 @@
      key      … 合言葉（GAS の michiSetup が作る値と同じもの）
      honUid   … 15分の動画（Cloudflare Stream の動画ID）
      course   … 続きの動画の決済（buy.html に渡す講座のキー。空なら「準備中」）
-     soudanUrl… マンツーマンの相談の申し込み先 */
+     soudanUrl… マンツーマンの相談の申し込み先（LINE の友だち追加） */
 window.MICHI = {
   /* 2026-12-09 サーバー側を反映した（GAS バージョン91）。受け口はタイプ診断・決済と同じもの */
   endpoint: "https://script.google.com/macros/s/AKfycbzoOGUIcrH4yOWYyC7MzhvqRdxZqhhh3svfshpSdd0ht2LVUcVQSWyZhJrAG10wVxBT/exec",
@@ -22,5 +22,6 @@ window.MICHI = {
   course: "michi",
   courseName: "ローンチ依存から脱却する3ステップ",
   regularAmount: 3300,   /* 通常の値段。サーバーに聞けなかった時の表示用（決済の金額は、いつもサーバー側が決める） */
-  soudanUrl: "/michi/soudan.html"   /* 2026-12-09 相談の申し込みページ（GAS の michi_soudan へ送る） */
+  /* 2026-12-09 相談の受付は、ほかの導線と同じ LINE の友だち追加（l-mine-2.0-5day.html などと同じリンク） */
+  soudanUrl: "https://vjbsvali.autosns.app/addfriend/s/IbPmuXZGSW/@956nvdmi"
 };

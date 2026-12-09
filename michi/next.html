@@ -27,7 +27,7 @@
     <p>そう思った方は、マンツーマンで、一緒に作ります。<br>まずは、いまの状況を聞かせてください。</p>
     <ul class="naka">
       <li><b>一緒にやること</b><span>入口のページ・15分の動画・小さな商品を、あなたの商品と、あなたの言葉で</span></li>
-      <li><b>進め方</b><span id="susume">まず、いまの状況を聞かせてください。とーる本人が読んで、メールでお返事します</span></li>
+      <li><b>進め方</b><span id="susume">受付は、LINEです。友だち追加のあと、LINEの中で、いまの状況を聞かせてください。とーる本人が読んで、お返事します</span></li>
       <li><b>費用</b><span id="hiyou">申し込みに、お金はかかりません。そのあとの費用は、内容を聞いてから、お返事でお伝えします</span></li>
     </ul>
     <div class="box" style="margin-top:26px;text-align:center">
@@ -47,7 +47,7 @@
 (function(){
   var C = window.MICHI || {};
   var b = document.getElementById('sd');
-  if (C.soudanUrl) { b.href = C.soudanUrl; b.classList.remove('off'); b.removeAttribute('aria-disabled'); b.textContent = 'まずは、話してみる'; }
+  if (C.soudanUrl) { b.href = C.soudanUrl; b.classList.remove('off'); b.removeAttribute('aria-disabled'); b.textContent = 'LINEで、話してみる'; if (/^https?:/.test(C.soudanUrl)) { b.target = '_blank'; b.rel = 'noopener'; } }
   else { b.addEventListener('click', function(e){ e.preventDefault(); }); }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.1}) : null;
   document.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
