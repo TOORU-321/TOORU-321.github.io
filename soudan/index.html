@@ -54,7 +54,18 @@
   .done .when{font-size:18px;font-weight:800;color:var(--gold);margin:10px 0}
   .done p{font-size:14px;color:var(--ink-soft)}
   .empty{color:var(--ink-soft);font-size:14px;text-align:center;padding:14px 0}
-  .loading{color:var(--ink-soft);text-align:center;padding:40px 0;font-size:14px}
+  .loading{color:var(--ink-soft);text-align:center;padding:34px 0 20px;font-size:14px}
+  .loading .dots{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+  .loading .dots i{width:10px;height:10px;border-radius:50%;background:var(--gold);display:block;animation:bob 1.1s ease-in-out infinite}
+  .loading .dots i:nth-child(2){animation-delay:.15s}
+  .loading .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bob{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-9px);opacity:1}}
+  .loading .sub{font-size:12px;color:#7d8290;margin-top:6px;min-height:16px}
+  .skel{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:22px auto 0;max-width:560px;text-align:left}
+  .skel span{height:44px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(90deg,var(--panel) 0%,#232835 50%,var(--panel) 100%);background-size:200% 100%;animation:shine 1.4s linear infinite}
+  @keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+  .retry{margin-top:14px;padding:10px 18px;border-radius:10px;border:1px solid var(--gold-2);background:transparent;color:var(--gold);font-size:14px;cursor:pointer}
+  @media (prefers-reduced-motion:reduce){.loading .dots i,.skel span{animation:none}}
   .foot{text-align:center;font-size:11.5px;color:#6d7280;margin-top:26px}
   .foot a{color:var(--ink-soft)}
 </style>
@@ -66,7 +77,12 @@
   <div class="desc" id="desc"></div>
   <div class="meta" id="meta"></div>
 
-  <div class="loading" id="loading">空いている日時を読み込んでいます…</div>
+  <div class="loading" id="loading" role="status" aria-live="polite">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div id="loadingText">空き状況を読み込んでいます</div>
+    <div class="sub" id="loadingSub"></div>
+    <div class="skel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
 
   <div class="card hidden" id="closedBox"><p class="empty" id="closedMsg">ただいま受付をしていません。</p></div>
 
@@ -146,9 +162,42 @@ function waitUser(){
 }
 async function idToken(){ try{ return USER ? await USER.getIdToken() : ""; }catch(e){ return ""; } }
 
-async function post(params){
-  const r = await fetch(GAS_URL, { method:"POST", body:new URLSearchParams(params) });
-  return await r.json();
+// Googleの返事がまれに止まることがあるので、待つ時間を区切る（ms）
+async function post(params, waitMs){
+  const ac = ("AbortController" in window) ? new AbortController() : null;
+  const t = ac ? setTimeout(() => ac.abort(), waitMs || 20000) : null;
+  try{
+    const r = await fetch(GAS_URL, { method:"POST", body:new URLSearchParams(params), signal: ac ? ac.signal : undefined });
+    return await r.json();
+  } finally { if(t) clearTimeout(t); }
+}
+// 読み込み用：止まったら自動でやり直す（予約の送信には使わない＝二重予約を避ける）
+async function postRetry(params){
+  const waits = [15000, 20000, 30000];
+  for(let i = 0; i < waits.length; i++){
+    try{ return await post(params, waits[i]); }
+    catch(e){
+      if(i < waits.length - 1) $("loadingSub").textContent = "少し時間がかかっています。もう一度読み込んでいます…";
+    }
+  }
+  throw new Error("timeout");
+}
+function loadFailed(){
+  const box = $("loading");
+  box.classList.remove("hidden");
+  box.querySelector(".dots").classList.add("hidden");
+  box.querySelector(".skel").classList.add("hidden");
+  $("loadingText").textContent = "空き状況を読み込めませんでした。";
+  $("loadingSub").textContent = "通信が混み合っているようです。少し時間をおいて、もう一度お試しください。";
+  if(!box.querySelector(".retry")){
+    const b = document.createElement("button"); b.type = "button"; b.className = "retry"; b.textContent = "もう一度読み込む";
+    b.onclick = () => {
+      b.remove(); box.querySelector(".dots").classList.remove("hidden"); box.querySelector(".skel").classList.remove("hidden");
+      $("loadingText").textContent = "空き状況を読み込んでいます"; $("loadingSub").textContent = "";
+      load(false);
+    };
+    box.appendChild(b);
+  }
 }
 
 function splitLabel(l){   // 「12月15日（月）10:00〜11:00」→ 日付と時間
@@ -205,10 +254,10 @@ async function load(keepPick){
   USER = await waitUser();
   const idt = await idToken();
   let d;
-  try{ d = await post({ action:"soudan_list", idt:idt }); }
-  catch(e){ $("loading").textContent = "読み込みに失敗しました。時間をおいて、ページを開き直してください。"; return; }
+  try{ d = await postRetry({ action:"soudan_list", idt:idt }); }
+  catch(e){ loadFailed(); return; }
+  if(!d || !d.ok){ loadFailed(); return; }
   $("loading").classList.add("hidden");
-  if(!d || !d.ok){ $("loading").classList.remove("hidden"); $("loading").textContent = "読み込みに失敗しました。時間をおいて、ページを開き直してください。"; return; }
   $("title").textContent = d.title || "個別相談のご予約";
   document.title = (d.title || "個別相談") + "のご予約｜エルラボ＋";
   $("desc").textContent = d.desc || "";
@@ -256,8 +305,13 @@ $("bookBtn").onclick = async () => {
   let r;
   try{
     r = await post({ action:"soudan_book", idt: loggedIn ? await idToken() : "", email: loggedIn ? "" : email,
-                     name:name, topic:topic, detail:detail, slot:PICK.k, hp:$("fWeb").value });
-  }catch(e){ r = null; }
+                     name:name, topic:topic, detail:detail, slot:PICK.k, hp:$("fWeb").value }, 90000);
+  }catch(e){
+    // 返事が来なかっただけで、予約自体は入っていることがある → やり直しをすすめない
+    $("bookBtn").disabled = false;
+    $("msg").textContent = "通信に時間がかかっています。\n予約が入っていれば、数分以内に確認メールが届きます。\n10分たっても届かないときだけ、もう一度お試しください。";
+    return;
+  }
   $("bookBtn").disabled = false;
   if(r && r.ok){
     $("bookBox").classList.add("hidden");
