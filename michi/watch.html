@@ -15,11 +15,14 @@
     <h1 style="font-size:clamp(24px,6.4vw,38px)">告知していない日にも<br>売れていく、<em>「道」</em>の考え方</h1>
     <div class="video" id="hon"></div>
     <p class="note">いつでも見られます。お茶でも飲みながら、気楽にどうぞ。</p>
+    <p class="note" id="shita" hidden><a href="#tsuzuki" style="color:var(--kin)">▼ 続きのご案内は、この下です</a></p>
   </div>
 </header>
 
 <main>
-<section id="tsuzuki">
+<!-- この下（続きの動画の案内・値段・ボタン）は、動画が「最後に、ひとつだけ、ご案内です。」まで来たら出す。
+     それまでは、動画だけのページ（2026-12-10 とーるさん「ウェビナーに集中してもらう」）。出す条件は下のスクリプト -->
+<section id="tsuzuki" hidden>
   <div class="wrap fade">
     <span class="to">動画の最後でお話しした、続きです</span>
     <h2>3つの部品の、<em>作り方</em></h2>
@@ -71,11 +74,28 @@
   var okT = /^[a-z2-9]{32}$/.test(t) && !!C.endpoint, told = false;
   function ping(seen){ try{ fetch(C.endpoint + '?action=michi_check&t=' + t + (seen ? '&seen=1' : '')).catch(function(){}); }catch(_e){} }
   function seenAt(sec){ if (!told && sec >= 300) { told = true; if (okT) ping(true); } }   // 5分見たら「見た」
-  if (v) v.addEventListener('timeupdate', function(){ seenAt(v.currentTime); });
-  if (f && okT) {
+
+  /* ── 続きの案内（値段・ボタン）を出すタイミング ──
+     動画が「最後に、ひとつだけ、ご案内です。」（15分32秒）に入ったら出す。それまでは動画だけ。
+     いちど出た人には、次からは最初から出す（この端末）。
+     ほかに出す時：このページを最初に開いてから20分たっている（メールやLINEの案内から戻ってきた人）／
+     限定の期間が終わっている／動画の進み具合が取れないまま、開いて17分半たった（取りこぼさないための保険）。
+     動画を作り直して長さが変わったら、OFFER の秒を直す */
+  var OFFER = Number(C.offerSec) || 935, sec0 = document.getElementById('tsuzuki'), shita = document.getElementById('shita'), opened = false;
+  function reveal(){
+    if (opened) return; opened = true;
+    sec0.hidden = false; if (shita) shita.hidden = false;
+    try { localStorage.setItem('michi_offer_open', '1'); } catch (_e) {}
+  }
+  try { if (localStorage.getItem('michi_offer_open') === '1') reveal(); } catch (_e) {}
+  setTimeout(reveal, (OFFER + 115) * 1000);
+  function onTime(sec){ seenAt(sec); if (sec >= OFFER) reveal(); }
+
+  if (v) v.addEventListener('timeupdate', function(){ onTime(v.currentTime); });
+  if (f) {
     var s = document.createElement('script');
     s.src = 'https://embed.cloudflarestream.com/embed/sdk.latest.js';
-    s.onload = function(){ try{ var pl = window.Stream(f); pl.addEventListener('timeupdate', function(){ seenAt(pl.currentTime); }); }catch(_e){} };
+    s.onload = function(){ try{ var pl = window.Stream(f); pl.addEventListener('timeupdate', function(){ onTime(pl.currentTime); }); }catch(_e){} };
     document.head.appendChild(s);
   }
   /* ── 値段とボタン ──
@@ -128,8 +148,13 @@
       var timer = setTimeout(function(){ if (over) return; over = true; if (ac) { try { ac.abort(); } catch (_e) {} } next(); }, 7000);
       fetch(C.endpoint + '?action=michi_offer&t=' + t + '&_=' + Date.now(), ac ? {signal: ac.signal} : {}).then(function(x){ return x.json(); }).then(function(r){
         if (over) return; over = true; clearTimeout(timer);
-        if (r && r.ok && !r.expired && r.offer_token && r.deadline > r.now) showLimited(r);
-        else showRegular((r && r.regular_amount) || C.regularAmount);
+        if (r && r.ok && !r.expired && r.offer_token && r.deadline > r.now) {
+          showLimited(r);
+          if (r.now - (r.deadline - 24 * 3600 * 1000) >= 20 * 60 * 1000) reveal();   // 最初に開いてから20分たっている人には、案内を最初から出す
+        } else {
+          showRegular((r && r.regular_amount) || C.regularAmount);
+          if (r && r.ok) reveal();                                                  // 限定の期間が終わっている人（前に開いたことがある）
+        }
       }).catch(function(){ if (over) return; over = true; clearTimeout(timer); next(); });
     })(1);
   }
