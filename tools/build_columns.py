@@ -182,10 +182,24 @@ def ga4_head():
 def _attr(s):
     return html.escape(str(s), quote=True)
 
+
+# Cloudflare Pages（2026-12-05 移行）は .html を拡張子なしのURLへ308で飛ばす。
+# canonical・og:url・構造化データ・sitemap は、飛ばされる前の最終URLで揃える。
+# 揃っていないと Search Console が「ページにリダイレクトがあります」で弾く（2026-12-10 通知）。
+def pub(path):
+    """リポジトリ内のファイルの場所 -> 実際に配信される公開URL（BASE_URL からの相対）。"""
+    if path.endswith("/index.html"):
+        return path[: -len("index.html")]     # foo/index.html -> foo/
+    if path == "index.html":
+        return ""                              # そのディレクトリ自身
+    if path.endswith(".html"):
+        return path[:-5]                       # foo.html -> foo
+    return path
+
 def article_seo(c):
     """記事ページの description / canonical / OGP / Twitter / 構造化データ。"""
     n = c["number"]
-    url = BASE_URL + f"columns/column{n}.html"
+    url = BASE_URL + f"columns/column{n}"
     title = c["title"]
     desc = (c.get("excerpt") or "").strip() or title
     img = (BASE_URL + f"columns/assets/column{n}-hero.jpg") if hero_exists(n) else DEFAULT_OG_IMAGE
@@ -231,7 +245,7 @@ def article_seo(c):
 
 def index_seo(page):
     """コラム一覧ページの description / canonical / OGP。"""
-    url = BASE_URL + "columns/" + page_file(page)
+    url = BASE_URL + "columns/" + pub(page_file(page))
     title = "コラム｜とーる 猫好きの行動経済アナリスト"
     base_desc = f"{ROOM_NAME}｜{ROOM_LEAD}とーる（行動経済アナリスト）のコラム一覧です。"
     desc = base_desc if page == 1 else f"（{page}ページ目）{base_desc}"
@@ -594,7 +608,7 @@ def related_html(c, cols):
 # 押されたボタンは GA4 の share イベントで数える（本番ドメインだけ計測）。
 def share_html(c):
     n = c["number"]
-    url = BASE_URL + f"columns/column{n}.html"
+    url = BASE_URL + f"columns/column{n}"
     title = c["title"].split("｜")[0]
     q = urllib.parse.quote
     links = [
@@ -883,8 +897,7 @@ FIXED_PAGES = [
     ("app/index.html", "app/"),                   # エルラボ＋（無料入口・ゲスト参加可）
     ("legal/index.html", "legal/"),               # 運営者情報・法的情報（信頼性の土台）
     # 2026-12-09 追加：行動経済学検定の対策ページ（AI検索・GEO の受け皿）。
-    # Cloudflare Pages が .html を拡張子なしへ308するので、canonical・sitemap とも拡張子なしで揃える。
-    ("kodo-keizaigaku-kentei.html", "kodo-keizaigaku-kentei"),
+    "kodo-keizaigaku-kentei.html",
     # 2026-12-09 追加：「道」の導線の入口（告知した日しか売れない方へ）。
     # 検索に出すのは入口だけ。watch.html・next.html は noindex のままなので載せない。
     ("michi/index.html", "michi/"),
@@ -896,13 +909,13 @@ def build_sitemap(cols, pages):
     today = datetime.date.today().isoformat()
     urls = [(BASE_URL, today)]                                   # サイトのTOP（ルート）
     for p in FIXED_PAGES:                                        # 主要ページ（実在チェック）
-        path, url = p if isinstance(p, tuple) else (p, p)
+        path, url = p if isinstance(p, tuple) else (p, pub(p))
         if os.path.exists(os.path.join(ROOT, path)):
             urls.append((BASE_URL + url, today))
     for i in range(1, pages + 1):                               # コラム一覧（index + ページ送り）
-        urls.append((BASE_URL + "columns/" + page_file(i), today))
+        urls.append((BASE_URL + "columns/" + pub(page_file(i)), today))
     for c in sorted(cols, key=lambda z: z["number"]):          # 各コラム記事（lastmod=投稿日）
-        urls.append((BASE_URL + f'columns/column{c["number"]}.html', c["date"]))
+        urls.append((BASE_URL + f'columns/column{c["number"]}', c["date"]))
     body = "\n".join(
         f'  <url>\n    <loc>{html.escape(u)}</loc>\n    <lastmod>{d}</lastmod>\n  </url>'
         for u, d in urls)
