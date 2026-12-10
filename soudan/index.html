@@ -66,6 +66,17 @@
   @keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
   .retry{margin-top:14px;padding:10px 18px;border-radius:10px;border:1px solid var(--gold-2);background:transparent;color:var(--gold);font-size:14px;cursor:pointer}
   @media (prefers-reduced-motion:reduce){.loading .dots i,.skel span{animation:none}}
+  select{width:100%;padding:12px 13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:16px;font-family:inherit;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-soft) 50%),linear-gradient(135deg,var(--ink-soft) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
+  select:focus{outline:none;border-color:var(--gold-2)}
+  .fhelp{font-size:12px;color:#8a8f9c;margin:-2px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative;display:inline-flex;align-items:center;margin:0;padding:9px 14px;border:1px solid var(--line);background:var(--panel2);border-radius:999px;font-size:14px;color:var(--ink);cursor:pointer;line-height:1.4}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip.on{border-color:var(--gold);background:#2a2412;color:var(--gold);font-weight:700}
+  .chip:focus-within{outline:2px solid var(--gold-2);outline-offset:2px}
+  .fld.bad input,.fld.bad textarea,.fld.bad select,.fld.bad .chip{border-color:var(--err)}
+  .adminbar{text-align:center;margin:-10px 0 18px}
+  .adminbar a{font-size:12.5px;color:var(--gold);border:1px dashed var(--gold-2);border-radius:999px;padding:5px 14px;text-decoration:none}
   .foot{text-align:center;font-size:11.5px;color:#6d7280;margin-top:26px}
   .foot a{color:var(--ink-soft)}
 </style>
@@ -76,6 +87,7 @@
   <h1 id="title">個別相談のご予約</h1>
   <div class="desc" id="desc"></div>
   <div class="meta" id="meta"></div>
+  <div class="adminbar hidden" id="adminBar"><a href="edit.html">⚙ フォームの項目を編集（管理者だけに見えています）</a></div>
 
   <div class="loading" id="loading" role="status" aria-live="polite">
     <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -113,10 +125,7 @@
         <p class="note">確認メール（Zoomの参加URLつき）をお送りします。</p>
       </div>
       <p class="note hidden" id="loginNote"></p>
-      <label for="fTopic">ご相談したいこと<span class="req">必須</span></label>
-      <textarea id="fTopic" maxlength="800" placeholder="例：SNSから個別相談につながる流れを作りたい"></textarea>
-      <label for="fDetail">事前に伝えておきたいこと（任意）</label>
-      <textarea id="fDetail" maxlength="1500" placeholder="いまの状況、お仕事の内容など"></textarea>
+      <div id="dynForm"></div>
       <div class="hp" aria-hidden="true"><label for="fWeb">Website</label><input type="text" id="fWeb" tabindex="-1" autocomplete="off"></div>
       <button class="primary" id="bookBtn" type="button">この日時で予約する</button>
       <div class="msg" id="msg"></div>
@@ -243,6 +252,82 @@ function renderSlots(){
   drawTimes();
 }
 
+// ===== フォームの項目（とーるさんが edit.html で変える。サーバーから届かない時は、この形を使う） =====
+const FORM_FALLBACK = [
+  { id:"topic",  label:"ご相談したいこと", type:"textarea", req:true,  opts:[], ph:"例：SNSから個別相談につながる流れを作りたい", help:"" },
+  { id:"detail", label:"事前に伝えておきたいこと", type:"textarea", req:false, opts:[], ph:"いまの状況、お仕事の内容など", help:"" }
+];
+let FORM = null, FORM_SIG = "";
+function renderForm(form){
+  const sig = JSON.stringify(form);
+  if(sig === FORM_SIG) return;           // 同じ形なら作り直さない（入力中の内容を消さない）
+  const keep = FORM ? collectAnswers(true) : {};
+  FORM = form; FORM_SIG = sig;
+  const box = $("dynForm"); box.innerHTML = "";
+  form.forEach((f, i) => {
+    const wrap = document.createElement("div"); wrap.className = "fld"; wrap.dataset.id = f.id;
+    const lab = document.createElement("label"); const fid = "q_" + i;
+    lab.textContent = f.label;
+    if(f.req){ const r = document.createElement("span"); r.className = "req"; r.textContent = "必須"; lab.appendChild(r); }
+    else lab.appendChild(document.createTextNode("（任意）"));
+    wrap.appendChild(lab);
+    if(f.help){ const h = document.createElement("p"); h.className = "fhelp"; h.textContent = f.help; wrap.appendChild(h); }
+    const v = keep[f.id];
+    if(f.type === "textarea" || f.type === "text"){
+      const el = document.createElement(f.type === "textarea" ? "textarea" : "input");
+      if(f.type === "text") el.type = "text";
+      el.id = fid; lab.htmlFor = fid; el.maxLength = f.type === "textarea" ? 2000 : 200;
+      if(f.ph) el.placeholder = f.ph;
+      if(typeof v === "string") el.value = v;
+      el.addEventListener("input", () => wrap.classList.remove("bad"));
+      wrap.appendChild(el);
+    } else if(f.type === "select"){
+      const el = document.createElement("select"); el.id = fid; lab.htmlFor = fid;
+      const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "選んでください"; el.appendChild(o0);
+      f.opts.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o; el.appendChild(op); });
+      if(typeof v === "string" && f.opts.includes(v)) el.value = v;
+      el.addEventListener("change", () => wrap.classList.remove("bad"));
+      wrap.appendChild(el);
+    } else {   // radio / check はタップしやすいボタン型
+      const chips = document.createElement("div"); chips.className = "chips"; chips.setAttribute("role", f.type === "radio" ? "radiogroup" : "group"); chips.setAttribute("aria-label", f.label);
+      f.opts.forEach(o => {
+        const c = document.createElement("label"); c.className = "chip";
+        const inp = document.createElement("input"); inp.type = f.type === "radio" ? "radio" : "checkbox"; inp.name = fid; inp.value = o;
+        if(f.type === "radio" ? v === o : (Array.isArray(v) && v.includes(o))){ inp.checked = true; c.classList.add("on"); }
+        inp.addEventListener("change", () => {
+          wrap.classList.remove("bad");
+          chips.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x.querySelector("input").checked));
+        });
+        c.appendChild(inp); c.appendChild(document.createTextNode(o));
+        chips.appendChild(c);
+      });
+      wrap.appendChild(chips);
+    }
+    box.appendChild(wrap);
+  });
+}
+// 入力を {id: 値} に。check は配列。loose=true なら確かめずに集めるだけ
+function collectAnswers(loose){
+  const ans = {};
+  let bad = null;
+  (FORM || []).forEach((f, i) => {
+    const wrap = $("dynForm").querySelector('.fld[data-id="' + CSS.escape(f.id) + '"]'); if(!wrap) return;
+    let v;
+    if(f.type === "radio") v = (wrap.querySelector("input:checked") || {}).value || "";
+    else if(f.type === "check") v = [...wrap.querySelectorAll("input:checked")].map(x => x.value);
+    else v = (wrap.querySelector("input,textarea,select") || {}).value || "";
+    if(typeof v === "string") v = v.trim();
+    ans[f.id] = v;
+    const empty = Array.isArray(v) ? !v.length : !v;
+    if(!loose && f.req && empty && !bad){ bad = f; wrap.classList.add("bad"); }
+  });
+  if(!loose && bad) return { _bad: bad };
+  return ans;
+}
+function answersText(ans){   // 古いサーバー向けの「相談したいこと」（全部の回答を文章に）
+  return (FORM || []).map(f => { const v = ans[f.id]; const s = Array.isArray(v) ? v.join("、") : v; return s ? "■" + f.label + "\n" + s : ""; }).filter(Boolean).join("\n\n");
+}
+
 function showForm(){
   $("formBox").classList.remove("hidden");
   $("picked").textContent = "選んだ日時：" + PICK.l;
@@ -258,6 +343,8 @@ async function load(keepPick){
   catch(e){ loadFailed(); return; }
   if(!d || !d.ok){ loadFailed(); return; }
   $("loading").classList.add("hidden");
+  // 管理者（アプリに admin でログイン中）にだけ「フォームの項目を編集」を出す。保存はサーバーが admin を確かめる
+  try{ const s = JSON.parse(localStorage.getItem("lmine_member") || "null"); $("adminBar").classList.toggle("hidden", !(USER && s && (s.tags || []).some(t => String(t).toLowerCase() === "admin"))); }catch(e){}
   $("title").textContent = d.title || "個別相談のご予約";
   document.title = (d.title || "個別相談") + "のご予約｜エルラボ＋";
   $("desc").textContent = d.desc || "";
@@ -274,6 +361,7 @@ async function load(keepPick){
     return;
   }
   if(!d.open){ $("closedBox").classList.remove("hidden"); $("bookBox").classList.add("hidden"); return; }
+  renderForm(Array.isArray(d.form) && d.form.length ? d.form : FORM_FALLBACK);
 
   // ログイン中は名前・メールを自動で入れる
   if(USER && d.login){
@@ -294,19 +382,28 @@ async function load(keepPick){
 }
 
 $("bookBtn").onclick = async () => {
-  const name = $("fName").value.trim(), topic = $("fTopic").value.trim(), detail = $("fDetail").value.trim();
+  const name = $("fName").value.trim();
   const loggedIn = !$("emailRow").classList.contains("hidden") ? false : true;
   const email = $("fEmail").value.trim();
   if(!PICK){ $("msg").textContent = "日時を選んでください。"; return; }
   if(!name){ $("msg").textContent = "お名前を入力してください。"; return; }
   if(!loggedIn && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)){ $("msg").textContent = "メールアドレスを正しく入力してください。"; return; }
-  if(!topic){ $("msg").textContent = "ご相談したいことを入力してください。"; return; }
+  const ans = collectAnswers(false);
+  if(ans._bad){
+    const f = ans._bad;
+    $("msg").textContent = "「" + f.label + "」を" + (f.type === "text" || f.type === "textarea" ? "入力" : "選択") + "してください。";
+    const w = $("dynForm").querySelector(".fld.bad"); if(w) w.scrollIntoView({ behavior:"smooth", block:"center" });
+    return;
+  }
+  // topic/detail は、フォームの項目を知らない古いサーバーでも受け付けられるように添える
+  const topic = (typeof ans.topic === "string" && ans.topic) ? ans.topic : answersText(ans);
+  const detail = typeof ans.detail === "string" ? ans.detail : "";
   $("bookBtn").disabled = true; $("msg").textContent = "予約しています…";
   // Googleの返事だけが届かないことがある（予約そのものは入っている）。
   // → 返事が来なければ同じ内容で送り直す。サーバーは同じメールの2件目を「limit」で断るので、二重予約にはならない。
   //   送り直して「limit」が返ったら、1回目が入っていたということ＝予約完了として扱う。
   const params = { action:"soudan_book", idt: loggedIn ? await idToken() : "", email: loggedIn ? "" : email,
-                   name:name, topic:topic, detail:detail, slot:PICK.k, hp:$("fWeb").value };
+                   name:name, topic:topic, detail:detail, answers:JSON.stringify(ans), slot:PICK.k, hp:$("fWeb").value };
   const waits = [25000, 30000, 40000];
   let r = null, timedOut = false;
   for(let i = 0; i < waits.length; i++){
@@ -337,7 +434,7 @@ $("bookBtn").onclick = async () => {
     input:  "入力内容をご確認ください。",
     login:  "ログインの確認ができませんでした。ページを開き直してください。"
   };
-  $("msg").textContent = M[err] || "予約できませんでした。時間をおいて、もう一度お試しください。";
+  $("msg").textContent = (err === "input" && r.field) ? ("「" + r.field + "」をご確認ください。") : (M[err] || "予約できませんでした。時間をおいて、もう一度お試しください。");
   if(err === "taken"){
     PICK = null; await load(false);
     $("slotMsg").textContent = M.taken; $("slotMsg").classList.remove("hidden");
