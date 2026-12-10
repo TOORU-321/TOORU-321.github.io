@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>個別相談の予約一覧｜エルラボ＋（管理者）</title>
+<link rel="icon" href="/lab-mark-256.png" sizes="any">
+<style>
+  :root{
+    --bg:#0d0f14; --panel:#14171f; --panel2:#1b1f29; --line:#2a2f3b;
+    --ink:#eef0f4; --ink-soft:#a4a9b6; --gold:#e3c381; --gold-2:#c9a961; --err:#e6a6a6; --ok:#8fdcc0;
+    --font:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;-webkit-text-size-adjust:100%;min-height:100vh}
+  button,input,textarea,select{font-family:inherit}
+  .hidden{display:none!important}
+  .wrap{max-width:640px;margin:0 auto;padding:26px 14px 120px}
+  .brand{color:var(--gold);letter-spacing:.16em;font-size:12px}
+  h1{font-size:20px;font-weight:800;margin:4px 0 6px}
+  .lead{font-size:13px;color:var(--ink-soft);margin-bottom:16px}
+  .lead a{color:var(--gold)}
+  .fixed{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .item .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .item .no{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:var(--gold);color:#241a06;font-size:12px;font-weight:800}
+  .item .tools{margin-left:auto;display:flex;gap:6px}
+  .item .tools button{border:1px solid var(--line);background:var(--panel2);color:var(--ink-soft);border-radius:8px;padding:4px 9px;font-size:13px;cursor:pointer}
+  .item .tools button:hover{color:var(--gold);border-color:var(--gold-2)}
+  .item .tools button.del:hover{color:var(--err);border-color:var(--err)}
+  .item .tools button:disabled{opacity:.3;cursor:default}
+  label{display:block;font-size:12px;color:var(--ink-soft);margin:10px 0 4px}
+  input[type=text],textarea,select{width:100%;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:15px}
+  textarea{min-height:92px;resize:vertical;line-height:1.6}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold-2)}
+  .row2{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+  .req{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);padding:10px 4px;cursor:pointer;white-space:nowrap}
+  .req input{width:18px;height:18px;accent-color:var(--gold)}
+  .hint{font-size:11.5px;color:#7d8290;margin-top:4px}
+  .add{width:100%;padding:12px;border:1px dashed var(--gold-2);background:transparent;color:var(--gold);border-radius:12px;font-size:15px;cursor:pointer;margin-bottom:12px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(13,15,20,.96);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .bar .in{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}
+  .bar .msg{flex:1;font-size:12.5px;color:var(--ink-soft);white-space:pre-wrap}
+  .bar .msg.ok{color:var(--ok)} .bar .msg.ng{color:var(--err)}
+  .save{padding:12px 22px;border:0;border-radius:11px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#241a06;font-weight:800;font-size:15px;cursor:pointer}
+  .save:disabled{opacity:.5;cursor:default}
+  .sub{padding:11px 14px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--ink-soft);font-size:13px;cursor:pointer}
+  .state{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 16px;text-align:center;color:var(--ink-soft);font-size:14px}
+  .state a{color:var(--gold)}
+  .dots{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:var(--gold);display:block;animation:bob 1.1s ease-in-out infinite}
+  .dots i:nth-child(2){animation-delay:.15s} .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bob{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-8px);opacity:1}}
+
+  .tabs{display:flex;gap:6px;margin:0 0 14px}
+  .tabs button{flex:1;padding:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink-soft);border-radius:10px;font-size:13.5px;cursor:pointer}
+  .tabs button.on{border-color:var(--gold-2);color:var(--gold);font-weight:700}
+  .bk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .bk.dim{opacity:.62}
+  .bk .when{font-size:17px;font-weight:800;color:var(--gold)}
+  .bk .who{font-size:15px;margin-top:2px}
+  .bk .who a{color:var(--ink-soft);font-size:12.5px;margin-left:6px}
+  .bk .meta{font-size:11.5px;color:#7d8290;margin-top:2px}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);margin-left:6px;vertical-align:2px;font-weight:600}
+  .badge.active{border-color:#3d6b5c;color:var(--ok)} .badge.late{border-color:#7a6230;color:var(--gold)}
+  .badge.gone,.badge.cancelled{border-color:#6b3d3d;color:var(--err)}
+  details{margin-top:8px;font-size:13px;color:var(--ink-soft)}
+  details summary{cursor:pointer;color:var(--ink-soft)}
+  details pre{white-space:pre-wrap;font-family:inherit;margin-top:6px;background:var(--panel2);border-radius:9px;padding:10px;color:var(--ink);font-size:13px;line-height:1.7}
+  .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .acts button,.pn button{padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font-size:13.5px;cursor:pointer}
+  .acts button.ng,.pn button.ng{color:var(--err);border-color:#6b3d3d}
+  .pn{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .pn .go{border:0;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#241a06;font-weight:800}
+  .pn .go.ng{background:#a44;color:#fff;border:0}
+  .pn button:disabled{opacity:.45;cursor:default}
+  .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+  .days button{flex:0 0 auto;padding:7px 10px;font-size:12.5px}
+  .days button.on{border-color:var(--gold-2);color:var(--gold);font-weight:700}
+  .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  .times button{padding:9px 4px;font-size:13.5px}
+  .times button.on{border-color:var(--gold);background:rgba(227,195,129,.14);color:var(--gold);font-weight:800}
+  .times button.x{opacity:.3;cursor:default;text-decoration:line-through}
+  .times button.cur{opacity:.6;cursor:default;border-style:dashed}
+  .chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:10px 0;cursor:pointer;color:var(--ink)}
+  .chk input{width:17px;height:17px;accent-color:var(--gold)}
+  .res{font-size:13px;margin-top:8px;white-space:pre-wrap} .res.ok{color:var(--ok)} .res.ng{color:var(--err)}
+  .empty{color:var(--ink-soft);font-size:14px;text-align:center;padding:22px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">ELABO＋ 管理者</div>
+  <h1>個別相談の予約一覧</h1>
+  <p class="lead">ここから日時の変更・キャンセルができます。Googleカレンダーの予定も一緒に動きます／消えます。<br>
+    とーるさんの操作には「24時間前まで」の締め切りはかかりません。<br>
+    <a href="./" target="_blank" rel="noopener">予約ページを開く ↗</a>　<a href="edit.html">フォームの設定 →</a></p>
+
+  <div class="tabs hidden" id="tabs"><button type="button" data-all="0" class="on">これからの予約</button><button type="button" data-all="1">すべて（キャンセル・終了も）</button></div>
+  <div class="state" id="state"><div class="dots"><i></i><i></i><i></i></div>読み込んでいます</div>
+  <div id="list"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzoOGUIcrH4yOWYyC7MzhvqRdxZqhhh3svfshpSdd0ht2LVUcVQSWyZhJrAG10wVxBT/exec";
+const firebaseConfig = {
+  apiKey: "AIzaSyBpBpGmxfWhyHq3rzwH2Oa_6IWDIZbOAj8",
+  authDomain: "elabo-plus.firebaseapp.com",
+  projectId: "elabo-plus",
+  storageBucket: "elabo-plus.firebasestorage.app",
+  messagingSenderId: "452649305918",
+  appId: "1:452649305918:web:4bef5bae57aee4d86c4e6f"
+};
+const $ = id => document.getElementById(id);
+let USER = null, ALL = "0";
+let fbAuth = null;
+try{ firebase.initializeApp(firebaseConfig); fbAuth = firebase.auth(); }catch(e){ fbAuth = null; }
+function waitUser(){
+  return new Promise(res => {
+    if(!fbAuth) return res(null);
+    let off = null;
+    const t = setTimeout(() => { if(off) off(); res(fbAuth.currentUser || null); }, 4000);
+    off = fbAuth.onAuthStateChanged(u => { clearTimeout(t); if(off) off(); res(u || null); });
+  });
+}
+async function post(params, waitMs){
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), waitMs || 25000);
+  try{
+    const r = await fetch(GAS_URL, { method:"POST", body:new URLSearchParams(params), signal:ac.signal });
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+// 変更・キャンセルは送り直しても二重にならない（GAS側で「同じ日時」「キャンセル済み」はそのまま ok）
+async function postRetry(params){
+  for(const w of [15000, 25000, 30000]){ try{ return await post(params, w); }catch(e){} }
+  throw new Error("timeout");
+}
+async function token(){ try{ return USER ? await USER.getIdToken() : ""; }catch(e){ return ""; } }
+function el(tag, cls, text){ const x = document.createElement(tag); if(cls) x.className = cls; if(text != null) x.textContent = text; return x; }
+function state(html){ $("state").classList.remove("hidden"); $("state").innerHTML = html; }
+const STATE_L = { active:"予約中", late:"24時間以内", now:"いま相談中", past:"終了", cancelled:"キャンセル", gone:"カレンダーに予定なし" };
+const ERR = {
+  login:"ログインの確認ができませんでした。アプリでログインし直してから、開き直してください。",
+  not_admin:"管理者のアカウントではありません。",
+  notfound:"この予約が見つかりませんでした（予約タブの行が動いたかもしれません）。一覧を読み直してください。",
+  cancelled:"この予約はもうキャンセルされています。",
+  gone:"カレンダーにこの予定がありません。先に「キャンセル扱いにする」で記録だけ閉じてください。",
+  taken:"その時間はちょうど埋まりました。別の時間を選んでください。",
+  slot:"日時を選んでください。", busy:"混み合っています。少し待ってからもう一度押してください。"
+};
+const errMsg = e => ERR[e] || "うまくいきませんでした。時間をおいて、もう一度お試しください。";
+
+async function load(){
+  $("list").innerHTML = ""; state('<div class="dots"><i></i><i></i><i></i></div>読み込んでいます');
+  let d = null;
+  try{ d = await postRetry({ action:"soudan_admin_list", idt: await token(), all:ALL }); }catch(e){ d = null; }
+  if(!d){ state('読み込めませんでした（通信が混み合っています）。<br><a href="">もう一度読み込む</a>'); return; }
+  if(!d.ok){ state(d.error === "unknown_action" ? "サーバー側がまだ新しくなっていません。少し待ってから開き直してください。" : errMsg(d.error)); return; }
+  $("state").classList.add("hidden"); $("tabs").classList.remove("hidden");
+  if(!d.items.length){ $("list").appendChild(el("div", "empty", ALL === "1" ? "予約の記録はまだありません。" : "これからの予約はありません。")); return; }
+  d.items.forEach(b => $("list").appendChild(card(b)));
+}
+
+function card(b){
+  const c = el("div", "bk" + (/cancelled|past|gone/.test(b.state) ? " dim" : ""));
+  const w = el("div", "when", b.when); w.appendChild(el("span", "badge " + b.state, STATE_L[b.state] || b.state)); c.appendChild(w);
+  const who = el("div", "who", (b.name || "（名前なし）") + " さん");
+  if(b.email){ const a = el("a", "", b.email); a.href = "mailto:" + b.email; who.appendChild(a); }
+  c.appendChild(who);
+  c.appendChild(el("div", "meta", "受付 " + (b.at || "—") + "／" + (b.via || "—") + (/変更|キャンセル/.test(b.status) ? "／" + b.status : "")));
+  if(b.ans){ const dt = el("details"); dt.appendChild(el("summary", "", "フォームの回答")); dt.appendChild(el("pre", "", b.ans)); c.appendChild(dt); }
+  const acts = el("div", "acts"), pn = el("div", "pn hidden"), res = el("div", "res");
+  if(b.state === "active" || b.state === "late"){
+    const ch = el("button", "", "日時を変更"); ch.type = "button"; ch.onclick = () => openChange(b, pn, res);
+    const cx = el("button", "ng", "キャンセル"); cx.type = "button"; cx.onclick = () => openCancel(b, pn, res, false);
+    acts.append(ch, cx);
+  } else if(b.state === "gone"){
+    const cx = el("button", "ng", "キャンセル扱いにする"); cx.type = "button"; cx.onclick = () => openCancel(b, pn, res, true);
+    acts.appendChild(cx);
+  }
+  if(acts.children.length) c.appendChild(acts);
+  c.append(pn, res);
+  return c;
+}
+function notifyBox(def){
+  const lb = el("label", "chk"), cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = def;
+  lb.append(cb, document.createTextNode("お客さんにメールで知らせる")); return { lb, cb };
+}
+function openCancel(b, pn, res, gone){
+  pn.innerHTML = ""; pn.classList.remove("hidden"); res.textContent = "";
+  pn.appendChild(el("div", "", gone ? "カレンダーには予定がないので、予約タブの記録だけ「キャンセル」にします。"
+                                   : "この予約をキャンセルします。Googleカレンダーの予定も消えて、枠がまた予約できるようになります。"));
+  const n = notifyBox(!gone); pn.appendChild(n.lb);
+  const go = el("button", "go ng", "キャンセルする"), back = el("button", "", "やめる"); go.type = back.type = "button";
+  back.onclick = () => { pn.classList.add("hidden"); };
+  go.onclick = async () => {
+    if(!confirm(b.when + "　" + (b.name || "") + " さんの予約をキャンセルします。よろしいですか？")) return;
+    go.disabled = back.disabled = true; res.className = "res"; res.textContent = "キャンセルしています…";
+    let r = null;
+    try{ r = await postRetry({ action:"soudan_admin_cancel", idt: await token(), row:b.row, id:b.id, notify: n.cb.checked ? "1" : "0" }); }catch(e){ r = null; }
+    if(r && r.ok){ done(res, "キャンセルしました。" + mailNote(r)); }
+    else { go.disabled = back.disabled = false; res.className = "res ng"; res.textContent = r ? errMsg(r.error) : "通信が混み合っていて、できたか確かめられませんでした。一覧を読み直して確認してください。"; }
+  };
+  const row = el("div", "acts"); row.append(go, back); pn.appendChild(row);
+}
+async function openChange(b, pn, res){
+  pn.innerHTML = ""; pn.classList.remove("hidden"); res.textContent = "";
+  pn.appendChild(el("div", "", "空いている枠を読んでいます…"));
+  let d = null;
+  try{ d = await postRetry({ action:"soudan_admin_slots", idt: await token(), row:b.row, id:b.id }); }catch(e){ d = null; }
+  pn.innerHTML = "";
+  if(!d || !d.ok){ pn.appendChild(el("div", "res ng", d ? errMsg(d.error) : "読み込めませんでした。もう一度押してください。")); return; }
+  if(!d.slots.length){ pn.appendChild(el("div", "res", "動かせる枠がありません（受付の期間・曜日・時間帯は「個別相談_設定」タブのとおりです）。")); return; }
+  let pick = "";
+  const days = el("div", "days"), times = el("div", "times");
+  const byDay = {}; d.slots.forEach(s => { const k = s.k.slice(0, 10); (byDay[k] = byDay[k] || []).push(s); });
+  const keys = Object.keys(byDay);
+  const go = el("button", "go", "この日時に変更する"); go.type = "button"; go.disabled = true;
+  function showDay(k){
+    [...days.children].forEach(x => x.classList.toggle("on", x.dataset.k === k));
+    times.innerHTML = "";
+    byDay[k].forEach(s => {
+      const t = s.l.replace(/^.*）/, "").replace(/〜.*$/, "");
+      const bt = el("button", "", t); bt.type = "button";
+      if(s.k === d.cur){ bt.className = "cur"; bt.textContent = t + "（いま）"; bt.disabled = true; }
+      else if(!s.ok){ bt.className = "x"; bt.disabled = true; }
+      else bt.onclick = () => { pick = s.k; go.disabled = false; go.textContent = s.l.replace(/〜.*$/, "") + " に変更する"; [...times.children].forEach(x => x.classList.remove("on")); bt.classList.add("on"); };
+      if(s.k === pick) bt.classList.add("on");
+      times.appendChild(bt);
+    });
+  }
+  keys.forEach(k => {
+    const free = byDay[k].filter(s => s.ok && s.k !== d.cur).length;
+    const bt = el("button", "", byDay[k][0].l.replace(/）.*$/, "）") + (free ? "" : " ×")); bt.type = "button"; bt.dataset.k = k;
+    bt.onclick = () => showDay(k); days.appendChild(bt);
+  });
+  pn.append(el("div", "meta", "いま：" + d.when), days, times);
+  const n = notifyBox(true); pn.appendChild(n.lb);
+  const back = el("button", "", "やめる"); back.type = "button"; back.onclick = () => { pn.classList.add("hidden"); };
+  const row = el("div", "acts"); row.append(go, back); pn.appendChild(row);
+  showDay(keys.indexOf((d.cur || "").slice(0, 10)) >= 0 ? d.cur.slice(0, 10) : keys[0]);
+  go.onclick = async () => {
+    if(!pick) return;
+    go.disabled = back.disabled = true; res.className = "res"; res.textContent = "変更しています…";
+    let r = null;
+    try{ r = await postRetry({ action:"soudan_admin_change", idt: await token(), row:b.row, id:b.id, slot:pick, notify: n.cb.checked ? "1" : "0" }); }catch(e){ r = null; }
+    if(r && r.ok){ done(res, (r.same ? "もうこの日時になっています。" : "「" + r.when + "」に変更しました。カレンダーの予定も動かしました。") + mailNote(r)); }
+    else {
+      go.disabled = back.disabled = false; res.className = "res ng";
+      res.textContent = r ? errMsg(r.error) : "通信が混み合っていて、できたか確かめられませんでした。一覧を読み直して確認してください。";
+      if(r && r.error === "taken") openChange(b, pn, res).then(() => { res.className = "res ng"; res.textContent = errMsg("taken"); });
+    }
+  };
+}
+const mailNote = r => r.notified ? (r.mailed ? "\nお客さんにメールを送りました。" : "\n⚠️お客さんへのメールが送れませんでした。") : "\n（お客さんへのメールは送っていません）";
+function done(res, text){
+  res.className = "res ok"; res.textContent = text + "\n一覧を読み直します…";
+  setTimeout(load, 2200);
+}
+$("tabs").addEventListener("click", e => {
+  const a = e.target.dataset.all; if(a == null || a === ALL) return;
+  ALL = a; [...$("tabs").children].forEach(x => x.classList.toggle("on", x.dataset.all === a)); load();
+});
+(async function(){
+  USER = await waitUser();
+  if(!USER){ state('アプリにログインしていません。<br><a href="/app/">エルラボ＋アプリ</a>に管理者のアカウントでログインしてから、このページを開き直してください。'); return; }
+  load();
+})();
+</script>
+</body>
+</html>

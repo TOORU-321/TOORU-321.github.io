@@ -1048,6 +1048,8 @@ a{text-decoration:none}
 .ni-lockcta{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#e8cf98;background:rgba(227,169,90,.09);border:1px solid rgba(227,169,90,.28);border-radius:12px;padding:11px 15px}
 .ni-lockcta .nl-join{margin-left:auto;padding:8px 17px;border:none;border-radius:999px;font-size:12.5px;font-weight:700;color:#1c1a14;background:linear-gradient(135deg,#e0a95a,#caa75f);cursor:pointer;letter-spacing:.03em}
 .ni-lockcta .nl-join:hover{filter:brightness(1.07)}
+.ni-btn{display:inline-block;margin-top:12px;padding:10px 22px;border-radius:999px;font-size:13.5px;font-weight:700;color:#1c1a14;background:linear-gradient(135deg,#e0a95a,#caa75f);text-decoration:none;letter-spacing:.03em}
+.ni-btn:hover{filter:brightness(1.07)}
 .news-item.mailonly{border:1px dashed rgba(126,146,206,.45);background:rgba(126,146,206,.04)}
 /* お知らせ簡易一覧（最新2件より前・タップで展開） */
 .news-more-h{font-size:11px;color:#7a7a72;letter-spacing:.12em;margin:20px 0 2px;padding:0 4px;font-family:var(--gothic)}
@@ -1854,6 +1856,10 @@ a{text-decoration:none}
       <label>締切後の文言（任意・空欄＝「受付は終了しました」）</label>
       <input type="text" id="nf-closedmsg" placeholder="受付は終了しました">
       <label class="nf-check"><input type="checkbox" id="nf-bar"> ⏳ 上部バーで案内する（参加期限つきのお知らせを画面上部で案内。参加・反応で自動的に消えます）</label>
+      <label>本文の下に出すボタン（任意・例：ZOOMに参加する →）</label>
+      <input type="text" id="nf-btntext" placeholder="ZOOMに参加する →">
+      <label>ボタンのリンク先（任意・メンバー限定にすると、メンバーにしか渡りません）</label>
+      <input type="text" id="nf-btnurl" placeholder="https://…">
       <label>公開範囲</label>
       <select id="nf-audience">
         <option value="全員">全員に公開</option>
@@ -2553,6 +2559,7 @@ function renderAcctMenu(){
   if(isAdmin()) html += `<button class="acct-item acct-vip" data-act="popupcheck"><span class="ai-ico">🔔</span>ポップアップ通知確認<span class="acct-badge">admin</span></button>`;
   if(isAdmin()) html += `<button class="acct-item acct-vip" data-act="shindan5day"><span class="ai-ico">📊</span>5DAYの進み具合<span class="acct-badge">admin</span></button>`;
   if(isAdmin()) html += `<button class="acct-item acct-vip" data-act="analytics"><span class="ai-ico">📈</span>アクセス解析<span class="acct-badge">admin</span></button>`;
+  if(isAdmin()) html += `<button class="acct-item acct-vip" data-act="soudanform"><span class="ai-ico">📅</span>個別相談の予約一覧・フォーム<span class="acct-badge">admin</span></button>`;
   html += `<a class="acct-item" href="mailto:info@l-mine.com"><span class="ai-ico">✉️</span>お問い合わせ</a>`;
   html += `<button class="acct-item" data-legal="terms"><span class="ai-ico">📄</span>利用規約</button>`;
   html += `<button class="acct-item" data-legal="privacy"><span class="ai-ico">📄</span>プライバシーポリシー</button>`;
@@ -3600,6 +3607,7 @@ document.getElementById("acctBody").addEventListener("click", (e) => {
   else if(act === "popupcheck") openPopupCheck();
   else if(act === "shindan5day") openShindan5day();
   else if(act === "analytics") openAnalytics();
+  else if(act === "soudanform"){ if(isAdmin()) window.open("/soudan/kanri.html", "_blank", "noopener"); }   // 個別相談の予約一覧（変更・キャンセル）とフォームの設定（GASがadminを確かめる）
   else if(act === "notify") toggleNotify();
   else if(act === "changename") changeName();
   else if(act === "resetpw") resetPassword();
@@ -4160,11 +4168,31 @@ function showNewsForm(){ document.getElementById("newsForm").hidden = false; }
 function hideNewsForm(){ document.getElementById("newsForm").hidden = true; document.getElementById("nfMsg").textContent = ""; }
 const NEWS_PAGE_SIZE = 10;   // 「以前のお知らせ」は10件ずつページ切り替え
 let _newsOlderItems = [], _newsPage = 1;
+// ★お知らせ取得：FirebaseのIDトークンを添えて POST（メンバー限定の本文は本人確認できた有料メンバーにだけ返る）
+//   新しいGASが無い・失敗した時は従来の GET にフォールバック
+async function fbIdToken_(){
+  try{
+    if(!fbAuth) return "";
+    if(!fbAuth.currentUser){
+      await new Promise(res => { let off = null; const t = setTimeout(() => { if(off) off(); res(); }, 3000); off = fbAuth.onAuthStateChanged(() => { clearTimeout(t); if(off) off(); res(); }); });
+    }
+    return fbAuth.currentUser ? await fbAuth.currentUser.getIdToken() : "";
+  }catch(e){ return ""; }
+}
+async function fetchNewsData_(){
+  const em = (SESSION && SESSION.email) || "";
+  const idt = em ? await fbIdToken_() : "";
+  try{
+    const d = await fetchJsonRetry(GAS_URL, { method:"POST", body:new URLSearchParams({ action:"news_list", email:em, idt:idt }) }, 9000, 2);
+    if(d && d.ok && Array.isArray(d.items)) return d;
+  }catch(e){}
+  return await fetchJsonRetry(GAS_URL + "?action=news&email=" + encodeURIComponent(em) + "&_=" + Date.now(), {}, 9000, 2);
+}
 async function loadNews(){
   const list = document.getElementById("newsList");
   list.innerHTML = COL_LOADING;   // アニメ付きプログレスバー（コラムと共通）
   try{
-    const data  = await fetchJsonRetry(GAS_URL + "?action=news&email=" + encodeURIComponent((SESSION && SESSION.email) || "") + "&_=" + Date.now(), {}, 9000, 2);
+    const data  = await fetchNewsData_();
     const items = (data && data.items) || [];
     if(!items.length){ list.innerHTML = `<div class="vstate">お知らせはまだありません。</div>`; return; }
     list.innerHTML = "";
@@ -4237,7 +4265,8 @@ function newsItemEl(n){
   const memberOnly = /会員限定|会員|有料|member/i.test(String(n.audience||""));
   const mailOnly = (n.pub === false);
   if(mailOnly && !admin) return null;                                   // メール専用は管理者だけ（GASでも除外済み）
-  const locked = memberOnly && !admin && currentRank() < RANK.plus;     // 無料登録・ゲストはモザイク
+  const srvLocked = (n.locked === true);                                  // サーバーが中身を渡さなかった（本人確認できず）
+  const locked = (memberOnly && !admin && currentRank() < RANK.plus) || srvLocked;     // 無料登録・ゲストはモザイク
   const el = document.createElement("div"); el.className = "news-item" + (locked ? " locked" : "") + (mailOnly ? " mailonly" : ""); el.dataset.nid = String(n.id);
   let badges = "";
   if(memberOnly) badges += `<span class="ni-badge member">🔒メンバー限定</span>`;
@@ -4245,14 +4274,18 @@ function newsItemEl(n){
   let imgRaw = String(n.image||""); let imgBelow = false;
   if(/^below\|/i.test(imgRaw)){ imgBelow = true; imgRaw = imgRaw.replace(/^below\|/i, ""); }   // 「下」指定
   const img = imgRaw ? `<img class="ni-img" src="${escapeHtml(toImgUrl(imgRaw))}" loading="lazy" alt="" onerror="this.remove()">` : "";
-  const bodyHtml = `<div class="ni-body">${linkify(n.body)}</div>`;
+  const bodyText = (locked && !String(n.body||"").trim()) ? "メンバーの方だけに、くわしいご案内をお届けしています。\n日時や参加方法などは、メンバーページでご確認ください。\nどうぞよろしくお願いします。" : n.body;   // モザイク用のダミー文（本物の本文は届いていない）
+  const btnUrl = String(n.btnUrl||"").trim();
+  const btnHtml = (!locked && /^https?:\/\//i.test(btnUrl)) ? `<a class="ni-btn" href="${escapeHtml(btnUrl)}" target="_blank" rel="noopener">${escapeHtml(String(n.btnText||"").trim() || "開く →")}</a>` : "";
+  const bodyHtml = `<div class="ni-body">${linkify(bodyText)}</div>` + btnHtml;
   el.innerHTML = `<div class="ni-date">${escapeHtml(fmtNewsDate(n.date))}${badges}</div><div class="ni-title">${escapeHtml(n.title)}</div>` + (imgBelow ? bodyHtml + img : img + bodyHtml);
   if(locked){
     const cta = document.createElement("div"); cta.className = "ni-lockcta";
-    cta.innerHTML = `<span>🔒 このお知らせは<b>メンバー限定</b>です</span>`;
+    const relogin = srvLocked && currentRank() >= RANK.plus;   // メンバーなのに中身が届かなかった＝ログインの確認が切れている
+    cta.innerHTML = relogin ? `<span>🔒 ログインの確認ができず、内容を表示できませんでした</span>` : `<span>🔒 このお知らせは<b>メンバー限定</b>です</span>`;
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "nl-join";
-    btn.textContent = (SESSION && SESSION.email) ? "会員プランを見る" : "ログイン / 登録";
-    btn.onclick = () => { if(SESSION && SESSION.email){ showToast("会員プランのご案内は準備中です。"); } else { closeNews(); openLogin(); } };
+    btn.textContent = relogin ? "ログインし直す" : ((SESSION && SESSION.email) ? "会員プランを見る" : "ログイン / 登録");
+    btn.onclick = () => { if(relogin){ closeNews(); openLogin(); } else if(SESSION && SESSION.email){ showToast("会員プランのご案内は準備中です。"); } else { closeNews(); openLogin(); } };
     cta.appendChild(btn); el.appendChild(cta);
     return el;   // モザイク時はアンケート・いいねは出さない
   }
@@ -4330,7 +4363,7 @@ function newsCompactEl(n){
   const memberOnly = /会員限定|会員|有料|member/i.test(String(n.audience||""));
   const mailOnly = (n.pub === false);
   if(mailOnly && !admin) return null;
-  const locked = memberOnly && !admin && currentRank() < RANK.plus;
+  const locked = (memberOnly && !admin && currentRank() < RANK.plus) || n.locked === true;
   const el = document.createElement("div");
   el.className = "news-compact" + (locked ? " locked" : ""); el.dataset.nid = String(n.id);
   let badge = "";
@@ -4342,7 +4375,7 @@ function newsCompactEl(n){
 }
 // ===== お知らせ新規投稿：入力中の破棄防止（未保存ガード＋自動下書き保存） =====
 // 「＋新規投稿」や他の項目の「編集」を押した時、入力中の内容が無警告で消えていた事故を防ぐ。
-const NF_FIELDS = ["nf-id","nf-date","nf-title","nf-body","nf-image","nf-imgpos","nf-options","nf-deadline","nf-closedmsg","nf-bar","nf-audience","nf-pub","nf-pop","nf-popcta","nf-popurl","nf-status","nf-scheduledat"];
+const NF_FIELDS = ["nf-id","nf-date","nf-title","nf-body","nf-image","nf-imgpos","nf-options","nf-btntext","nf-btnurl","nf-deadline","nf-closedmsg","nf-bar","nf-audience","nf-pub","nf-pop","nf-popcta","nf-popurl","nf-status","nf-scheduledat"];
 const NF_DRAFT_KEY = "lmine_news_draft_v1";
 let nfDirty = false;
 function nfSnapshot(){ const o={}; NF_FIELDS.forEach(id=>{ const el=document.getElementById(id); if(!el) return; o[id]=(el.type==="checkbox")?el.checked:el.value; }); return o; }
@@ -4371,14 +4404,14 @@ function newNews(){
       }
     }
   }catch(_e){}
-  if(!restored){ document.getElementById("nf-id").value=""; document.getElementById("nf-date").value=todayStr(); document.getElementById("nf-title").value=""; document.getElementById("nf-body").value=""; document.getElementById("nf-image").value=""; document.getElementById("nf-imgpos").checked=false; document.getElementById("nf-options").value=""; document.getElementById("nf-audience").value="全員"; document.getElementById("nf-pub").checked=true; document.getElementById("nf-pop").checked=false; document.getElementById("nf-popcta").value=""; document.getElementById("nf-popurl").value=""; document.getElementById("nf-deadline").value=""; document.getElementById("nf-closedmsg").value=""; document.getElementById("nf-bar").checked=false; document.getElementById("nf-status").value=""; document.getElementById("nf-scheduledat").value=""; }
+  if(!restored){ document.getElementById("nf-id").value=""; document.getElementById("nf-date").value=todayStr(); document.getElementById("nf-title").value=""; document.getElementById("nf-body").value=""; document.getElementById("nf-image").value=""; document.getElementById("nf-imgpos").checked=false; document.getElementById("nf-options").value=""; document.getElementById("nf-audience").value="全員"; document.getElementById("nf-pub").checked=true; document.getElementById("nf-pop").checked=false; document.getElementById("nf-popcta").value=""; document.getElementById("nf-popurl").value=""; document.getElementById("nf-btntext").value=""; document.getElementById("nf-btnurl").value=""; document.getElementById("nf-deadline").value=""; document.getElementById("nf-closedmsg").value=""; document.getElementById("nf-bar").checked=false; document.getElementById("nf-status").value=""; document.getElementById("nf-scheduledat").value=""; }
   document.getElementById("nf-sched-wrap").hidden = (document.getElementById("nf-status").value !== "予約");
   nfDirty = false;
   showNewsForm();
 }
 function editNews(n){
   if(!nfConfirmDiscard()) return;
-  document.getElementById("nf-id").value=n.id; document.getElementById("nf-date").value=n.date; document.getElementById("nf-title").value=n.title; document.getElementById("nf-body").value=n.body; var _im=String(n.image||""); var _below=/^below\|/i.test(_im); document.getElementById("nf-image").value=_im.replace(/^below\|/i,""); document.getElementById("nf-imgpos").checked=_below; document.getElementById("nf-options").value=(n.options||[]).join(","); document.getElementById("nf-audience").value=(n.audience||"全員"); document.getElementById("nf-pub").checked=(n.pub!==false); document.getElementById("nf-pop").checked=(n.pop===true||String(n.pop).toUpperCase()==="TRUE"); document.getElementById("nf-popcta").value=(n.popCta||""); document.getElementById("nf-popurl").value=(n.popUrl||""); document.getElementById("nf-deadline").value=(n.joinDeadline?String(n.joinDeadline).slice(0,16):""); document.getElementById("nf-closedmsg").value=(n.joinClosedMsg||""); document.getElementById("nf-bar").checked=(n.barNotice===true||String(n.barNotice).toUpperCase()==="TRUE");
+  document.getElementById("nf-id").value=n.id; document.getElementById("nf-date").value=n.date; document.getElementById("nf-title").value=n.title; document.getElementById("nf-body").value=n.body; var _im=String(n.image||""); var _below=/^below\|/i.test(_im); document.getElementById("nf-image").value=_im.replace(/^below\|/i,""); document.getElementById("nf-imgpos").checked=_below; document.getElementById("nf-options").value=(n.options||[]).join(","); document.getElementById("nf-audience").value=(n.audience||"全員"); document.getElementById("nf-pub").checked=(n.pub!==false); document.getElementById("nf-pop").checked=(n.pop===true||String(n.pop).toUpperCase()==="TRUE"); document.getElementById("nf-popcta").value=(n.popCta||""); document.getElementById("nf-popurl").value=(n.popUrl||""); document.getElementById("nf-btntext").value=(n.btnText||""); document.getElementById("nf-btnurl").value=(n.btnUrl||""); document.getElementById("nf-deadline").value=(n.joinDeadline?String(n.joinDeadline).slice(0,16):""); document.getElementById("nf-closedmsg").value=(n.joinClosedMsg||""); document.getElementById("nf-bar").checked=(n.barNotice===true||String(n.barNotice).toUpperCase()==="TRUE");
   document.getElementById("nf-status").value=(n.status==="下書き"||n.status==="予約") ? n.status : "";
   document.getElementById("nf-scheduledat").value=(n.scheduledAt?String(n.scheduledAt).slice(0,16):"");
   document.getElementById("nf-sched-wrap").hidden = (n.status !== "予約");
@@ -4571,7 +4604,7 @@ async function loadPopupCheck(){
   const list = document.getElementById("popupCheckList");
   list.innerHTML = COL_LOADING;
   try{
-    const data = await fetch(GAS_URL + "?action=news&email=" + encodeURIComponent((SESSION && SESSION.email) || "") + "&_=" + Date.now()).then(r=>r.json());
+    const data = await fetchNewsData_();
     const items = ((data && data.items) || []).filter(n => n.pub !== false && isPopOn(n));
     if(!items.length){ list.innerHTML = `<div class="pc-empty">現在ポップアップ表示ONのお知らせはありません。</div>`; return; }
     list.innerHTML = "";
@@ -4741,7 +4774,7 @@ async function saveNews(){
   const msg = document.getElementById("nfMsg");
   if(!document.getElementById("nf-title").value.trim()){ msg.textContent="見出しを入力してください。"; return; }
   const id = document.getElementById("nf-id").value;
-  const body = new URLSearchParams({ action: id ? "news_edit" : "news_add", email:(SESSION && SESSION.email)||"", id, date:document.getElementById("nf-date").value, title:document.getElementById("nf-title").value, text:document.getElementById("nf-body").value, image:((document.getElementById("nf-imgpos").checked && document.getElementById("nf-image").value.trim()) ? "below|" : "") + document.getElementById("nf-image").value.trim(), options:document.getElementById("nf-options").value, audience:document.getElementById("nf-audience").value, pub:document.getElementById("nf-pub").checked ? "TRUE" : "FALSE", pop:document.getElementById("nf-pop").checked ? "TRUE" : "FALSE", popcta:document.getElementById("nf-popcta").value, popurl:document.getElementById("nf-popurl").value, deadline:document.getElementById("nf-deadline").value, closedmsg:document.getElementById("nf-closedmsg").value, bar:document.getElementById("nf-bar").checked ? "TRUE" : "FALSE", status:document.getElementById("nf-status").value, scheduledAt:document.getElementById("nf-scheduledat").value });
+  const body = new URLSearchParams({ action: id ? "news_edit" : "news_add", email:(SESSION && SESSION.email)||"", id, date:document.getElementById("nf-date").value, title:document.getElementById("nf-title").value, text:document.getElementById("nf-body").value, image:((document.getElementById("nf-imgpos").checked && document.getElementById("nf-image").value.trim()) ? "below|" : "") + document.getElementById("nf-image").value.trim(), options:document.getElementById("nf-options").value, audience:document.getElementById("nf-audience").value, pub:document.getElementById("nf-pub").checked ? "TRUE" : "FALSE", pop:document.getElementById("nf-pop").checked ? "TRUE" : "FALSE", popcta:document.getElementById("nf-popcta").value, popurl:document.getElementById("nf-popurl").value, btntext:document.getElementById("nf-btntext").value.trim(), btnurl:document.getElementById("nf-btnurl").value.trim(), deadline:document.getElementById("nf-deadline").value, closedmsg:document.getElementById("nf-closedmsg").value, bar:document.getElementById("nf-bar").checked ? "TRUE" : "FALSE", status:document.getElementById("nf-status").value, scheduledAt:document.getElementById("nf-scheduledat").value });
   msg.textContent = "保存中…";
   try{
     const res = await fetch(GAS_URL, { method:"POST", body }).then(r=>r.json());
