@@ -77,6 +77,10 @@
   .fld.bad input,.fld.bad textarea,.fld.bad select,.fld.bad .chip{border-color:var(--err)}
   .adminbar{text-align:center;margin:-10px 0 18px}
   .adminbar a{font-size:12.5px;color:var(--gold);border:1px dashed var(--gold-2);border-radius:999px;padding:5px 14px;text-decoration:none}
+  .mgwhen{font-size:18px;font-weight:800;color:var(--gold);margin:4px 0 6px}
+  .ghost{width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font-size:15px;cursor:pointer}
+  .ghost:disabled{opacity:.55;cursor:default}
+  .time.cur{cursor:default;border-color:var(--gold-2);border-style:dashed;color:var(--gold);background:transparent}
   .foot{text-align:center;font-size:11.5px;color:#6d7280;margin-top:26px}
   .foot a{color:var(--ink-soft)}
 </style>
@@ -102,6 +106,19 @@
     <h2>📅 ご予約済みです</h2>
     <p id="mineList" style="font-size:15px;color:var(--gold);font-weight:700"></p>
     <p class="note">日時の変更やキャンセルは、予約時にお送りした確認メールに返信してください。</p>
+  </div>
+
+  <!-- ご予約の確認・変更・キャンセル（確認メールのリンク #m=… から、またはアプリにログイン中） -->
+  <div class="card hidden" id="manageBox">
+    <h2 id="mgTitle">📅 ご予約の内容</h2>
+    <div class="mgwhen" id="mgWhen"></div>
+    <p class="note" id="mgNote"></p>
+    <div id="mgBtns" class="hidden">
+      <button class="primary" id="mgChange" type="button">日時を変更する</button>
+      <button class="ghost" id="mgCancel" type="button">キャンセルする</button>
+    </div>
+    <button class="ghost hidden" id="mgNew" type="button">新しく予約する</button>
+    <div class="msg" id="mgMsg"></div>
   </div>
 
   <div id="bookBox" class="hidden">
@@ -130,13 +147,23 @@
       <button class="primary" id="bookBtn" type="button">この日時で予約する</button>
       <div class="msg" id="msg"></div>
     </div>
+
+    <div class="card hidden" id="changeBox">
+      <h2><span class="no">2</span>変更の確認</h2>
+      <div class="picked" id="chPicked"></div>
+      <p class="note" id="chOld"></p>
+      <button class="primary" id="chBtn" type="button">この日時に変更する</button>
+      <button class="ghost" id="chBack" type="button">変更をやめる</button>
+      <div class="msg" id="chMsg"></div>
+    </div>
   </div>
 
   <div class="card done center hidden" id="doneBox">
-    <div class="big">🎉</div>
-    <h2 style="justify-content:center">ご予約を受け付けました</h2>
+    <div class="big" id="doneBig">🎉</div>
+    <h2 style="justify-content:center" id="doneTitle">ご予約を受け付けました</h2>
     <div class="when" id="doneWhen"></div>
     <p id="doneMail">確認メール（Zoomの参加URLつき）をお送りしました。<br>届かないときは、迷惑メールのフォルダもご確認ください。</p>
+    <p class="note" id="doneNote">日時の変更・キャンセルは、確認メールにあるリンクからできます。</p>
   </div>
 
   <div class="foot">エルラボ＋（L-MINE）｜<a href="https://columns.l-mine.com/">columns.l-mine.com</a></div>
@@ -156,6 +183,9 @@ const firebaseConfig = {
 };
 const $ = id => document.getElementById(id);
 let USER = null, SLOTS = [], PICK = null;
+// 確認メールのリンク（#m=キー）。# のうしろはサーバーにも解析にも送られない
+const TOK = ((location.hash || "").match(/[#&]m=([0-9a-f]{20,80})/i) || [])[1] || "";
+let MODE = "book", MG = null;   // MODE：book（新しく予約）／change（日時を変更）。MG＝いまの予約の様子
 
 let fbAuth = null;
 try{ firebase.initializeApp(firebaseConfig); fbAuth = firebase.auth(); }catch(e){ fbAuth = null; }
@@ -217,24 +247,29 @@ function splitLabel(l){   // 「12月15日（月）10:00〜11:00」→ 日付と
 function renderSlots(){
   const days = [], byDay = {};
   SLOTS.forEach(s => { const p = splitLabel(s.l); if(!byDay[p.day]){ byDay[p.day] = []; days.push(p.day); } byDay[p.day].push({ k:s.k, time:p.time, l:s.l, ok:s.ok !== false }); });
-  const freeCount = d => byDay[d].filter(s => s.ok).length;
+  const freeCount = d => byDay[d].filter(s => s.ok && !(MODE === "change" && MG && s.k === MG.k)).length;
   $("days").innerHTML = ""; $("times").innerHTML = "";
   const anyFree = days.some(d => freeCount(d) > 0);
   $("noSlots").classList.toggle("hidden", anyFree);
   $("legend").classList.toggle("hidden", !days.length);
   if(!days.length){ $("formBox").classList.add("hidden"); return; }
-  let cur = (PICK && byDay[splitLabel(PICK.l).day]) ? splitLabel(PICK.l).day : (days.find(d => freeCount(d) > 0) || days[0]);
+  const curDay = (MODE === "change" && MG) ? (SLOTS.find(s => s.k === MG.k) || {}).l : "";
+  let cur = (PICK && byDay[splitLabel(PICK.l).day]) ? splitLabel(PICK.l).day
+          : (curDay && byDay[splitLabel(curDay).day]) ? splitLabel(curDay).day
+          : (days.find(d => freeCount(d) > 0) || days[0]);
   const drawTimes = () => {
     $("times").innerHTML = "";
     byDay[cur].forEach(s => {
       const b = document.createElement("button"); b.type = "button";
-      if(!s.ok){   // 予定が入っている時間は×（選べない）
+      if(MODE === "change" && MG && s.k === MG.k){   // いまの予約の時間
+        b.className = "time cur"; b.disabled = true; b.textContent = s.time + "（いまの予約）";
+      } else if(!s.ok){   // 予定が入っている時間は×（選べない）
         b.className = "time x"; b.disabled = true; b.setAttribute("aria-label", s.time + " 予約できません");
         const mk = document.createElement("span"); mk.className = "mk"; mk.textContent = "×"; b.appendChild(mk); b.appendChild(document.createTextNode(s.time));
       } else {
         b.className = "time" + (PICK && PICK.k === s.k ? " sel" : "");
         b.textContent = s.time;
-        b.onclick = () => { PICK = { k:s.k, l:s.l }; $("slotMsg").classList.add("hidden"); drawTimes(); showForm(); };
+        b.onclick = () => { PICK = { k:s.k, l:s.l }; $("slotMsg").classList.add("hidden"); drawTimes(); if(MODE === "change") showChange(); else showForm(); };
       }
       $("times").appendChild(b);
     });
@@ -339,14 +374,14 @@ async function load(keepPick){
   USER = await waitUser();
   const idt = await idToken();
   let d;
-  try{ d = await postRetry({ action:"soudan_list", idt:idt }); }
+  try{ d = await postRetry({ action:"soudan_list", idt:idt, tok:TOK }); }
   catch(e){ loadFailed(); return; }
   if(!d || !d.ok){ loadFailed(); return; }
   $("loading").classList.add("hidden");
   // 管理者（アプリに admin でログイン中）にだけ「フォームの項目を編集」を出す。保存はサーバーが admin を確かめる
   try{ const s = JSON.parse(localStorage.getItem("lmine_member") || "null"); $("adminBar").classList.toggle("hidden", !(USER && s && (s.tags || []).some(t => String(t).toLowerCase() === "admin"))); }catch(e){}
   $("title").textContent = d.title || "個別相談のご予約";
-  document.title = (d.title || "個別相談") + "のご予約｜エルラボ＋";
+  document.title = (d.title || "個別相談のご予約") + "｜エルラボ＋";
   $("desc").textContent = d.desc || "";
   const meta = [];
   if(d.len) meta.push("⏱ 1回" + (d.len % 60 === 0 ? (d.len / 60) + "時間" : d.len + "分"));
@@ -354,7 +389,23 @@ async function load(keepPick){
   if(d.price) meta.push("💴 " + d.price);
   $("meta").innerHTML = ""; meta.forEach(t => { const s = document.createElement("span"); s.textContent = t; $("meta").appendChild(s); });
 
-  if(d.mine && d.mine.length){
+  // 予約の確認・変更・キャンセル（確認メールのリンクから／ログイン中で予約がある人）
+  if(TOK && d.badTok){ renderManage(null); return; }
+  if(d.manage && (TOK || d.manage.state === "active" || d.manage.state === "late")){
+    MG = d.manage;
+    SLOTS = d.slots || [];
+    if(MODE === "change" && MG.state === "active" && d.open){   // 変更の途中で読み直したとき
+      if(!keepPick || !SLOTS.some(s => PICK && s.k === PICK.k)) PICK = null;
+      $("bookBox").classList.remove("hidden"); $("formBox").classList.add("hidden");
+      if(!PICK) $("changeBox").classList.add("hidden");
+      renderSlots();
+      return;
+    }
+    MODE = "book";
+    renderManage(MG, d.open);
+    return;
+  }
+  if(d.mine && d.mine.length){   // 古いサーバー（変更の仕組みがない）
     $("mineBox").classList.remove("hidden");
     $("mineList").textContent = d.mine.join("\n");
     $("bookBox").classList.add("hidden");
@@ -380,6 +431,118 @@ async function load(keepPick){
   if(!PICK) $("formBox").classList.add("hidden");
   renderSlots();
 }
+
+// ===== 予約の確認・変更・キャンセル =====
+function renderManage(m, open){
+  const box = $("manageBox");
+  box.classList.remove("hidden");
+  $("bookBox").classList.add("hidden"); $("mineBox").classList.add("hidden");
+  $("mgBtns").classList.add("hidden"); $("mgNew").classList.add("hidden"); $("mgMsg").textContent = "";
+  $("mgWhen").textContent = m ? m.when : "";
+  const h = m ? (m.leadH || 24) : 24;
+  if(!m){
+    $("mgTitle").textContent = "ご予約が見つかりませんでした";
+    $("mgNote").textContent = "リンクが途中で切れているかもしれません。確認メールのリンクをもう一度開くか、確認メールに返信してご連絡ください。";
+    $("mgNew").classList.remove("hidden");
+    return;
+  }
+  const T = { active:"📅 ご予約の内容", late:"📅 ご予約の内容", cancelled:"このご予約はキャンセル済みです", past:"このご予約の日時は過ぎています", gone:"このご予約は取り消されています" };
+  $("mgTitle").textContent = T[m.state] || T.active;
+  if(m.state === "active"){
+    $("mgNote").textContent = "開始の" + h + "時間前まで、このページから日時の変更・キャンセルができます。";
+    $("mgBtns").classList.remove("hidden");
+    $("mgChange").classList.toggle("hidden", open === false);
+  } else if(m.state === "late"){
+    $("mgNote").textContent = "開始まで" + h + "時間を切っているため、このページからは変更・キャンセルができません。お手数ですが、確認メールに返信してご連絡ください。";
+  } else if(m.state === "gone"){
+    $("mgNote").textContent = "くわしくは、確認メールに返信してお問い合わせください。";
+  } else {
+    $("mgNote").textContent = "";
+    $("mgNew").classList.remove("hidden");
+  }
+}
+function newBooking(){ history.replaceState(null, "", location.pathname); location.reload(); }
+$("mgNew").onclick = newBooking;
+$("mgChange").onclick = () => {
+  MODE = "change"; PICK = null;
+  $("manageBox").classList.add("hidden");
+  $("bookBox").classList.remove("hidden"); $("formBox").classList.add("hidden"); $("changeBox").classList.add("hidden");
+  renderSlots();
+  $("bookBox").scrollIntoView({ behavior:"smooth", block:"start" });
+};
+function showChange(){
+  $("changeBox").classList.remove("hidden");
+  $("chPicked").textContent = "新しい日時：" + PICK.l;
+  $("chOld").textContent = "いまの予約：" + (MG ? MG.when : "");
+  $("chMsg").textContent = "";
+  setTimeout(() => $("changeBox").scrollIntoView({ behavior:"smooth", block:"start" }), 50);
+}
+$("chBack").onclick = () => {
+  MODE = "book"; PICK = null;
+  $("changeBox").classList.add("hidden");
+  renderManage(MG, true);
+  window.scrollTo({ top:0, behavior:"smooth" });
+};
+// 変更・キャンセルの送信。返事が来なければ送り直す（サーバーは同じ内容の2回目を「済み」として返す）
+async function sendManage(params, msgEl){
+  params.tok = TOK; params.idt = TOK ? "" : await idToken();
+  const waits = [25000, 30000, 40000];
+  for(let i = 0; i < waits.length; i++){
+    try{ return await post(params, waits[i]); }
+    catch(e){ msgEl.textContent = "通信に時間がかかっています。そのままお待ちください…"; }
+  }
+  return null;
+}
+const MG_ERR = {
+  late:     "開始まで24時間を切ったため、このページからは変更できません。確認メールに返信してご連絡ください。",
+  past:     "このご予約の日時は過ぎています。",
+  gone:     "このご予約は取り消されています。確認メールに返信してお問い合わせください。",
+  cancelled:"このご予約はキャンセル済みです。",
+  notfound: "ご予約が見つかりませんでした。確認メールに返信してご連絡ください。",
+  closed:   "ただいま受付をしていないため、日時の変更ができません。確認メールに返信してご連絡ください。",
+  taken:    "ごめんなさい、その日時はちょうど埋まってしまいました。別の日時を選んでください。",
+  busy:     "ただいま混み合っています。少し時間をおいて、もう一度お試しください。"
+};
+function showDone(big, title, when, mailText){
+  $("bookBox").classList.add("hidden"); $("manageBox").classList.add("hidden");
+  $("doneBox").classList.remove("hidden");
+  $("doneBig").textContent = big; $("doneTitle").textContent = title; $("doneWhen").textContent = when;
+  $("doneMail").textContent = mailText;
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+$("chBtn").onclick = async () => {
+  if(!PICK) return;
+  $("chBtn").disabled = true; $("chBack").disabled = true; $("chMsg").textContent = "変更しています…";
+  const r = await sendManage({ action:"soudan_change", slot:PICK.k }, $("chMsg"));
+  $("chBtn").disabled = false; $("chBack").disabled = false;
+  if(!r){ $("chMsg").textContent = "通信が混み合っていて、変更できたか確かめられませんでした。\n変更できていれば、数分以内にメールが届きます。届かないときは、ページを開き直して確かめてください。"; return; }
+  if(r.ok){
+    MG = Object.assign({}, MG, { when:r.when, k:PICK.k });
+    showDone("✅", "日時を変更しました", r.when || PICK.l, "変更後の日時をメールでお送りしました（Zoomの参加URLは同じです）。");
+    $("doneNote").textContent = "もう一度変更・キャンセルするときも、確認メールのリンクからできます。";
+    return;
+  }
+  if(r.error === "late" && r.leadH) MG_ERR.late = MG_ERR.late.replace("24", r.leadH);
+  $("chMsg").textContent = MG_ERR[r.error] || "変更できませんでした。時間をおいて、もう一度お試しください。";
+  if(r.error === "taken"){ PICK = null; $("changeBox").classList.add("hidden"); await load(false); $("slotMsg").textContent = MG_ERR.taken; $("slotMsg").classList.remove("hidden"); }
+};
+$("mgCancel").onclick = async () => {
+  if(!MG) return;
+  if(!confirm("「" + MG.when + "」のご予約をキャンセルします。よろしいですか？")) return;
+  $("mgCancel").disabled = true; $("mgChange").disabled = true; $("mgMsg").textContent = "キャンセルしています…";
+  const r = await sendManage({ action:"soudan_cancel" }, $("mgMsg"));
+  $("mgCancel").disabled = false; $("mgChange").disabled = false;
+  if(!r){ $("mgMsg").textContent = "通信が混み合っていて、キャンセルできたか確かめられませんでした。\nページを開き直して確かめてください。"; return; }
+  if(r.ok){
+    showDone("🗓", "キャンセルしました", r.when || MG.when, "キャンセルの確認メールをお送りしました。");
+    $("doneNote").textContent = "";
+    const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = "別の日時で予約する"; b.onclick = newBooking;
+    $("doneNote").appendChild(b);
+    return;
+  }
+  if(r.error === "late" && r.leadH) MG_ERR.late = MG_ERR.late.replace("24", r.leadH);
+  $("mgMsg").textContent = MG_ERR[r.error] || "キャンセルできませんでした。時間をおいて、もう一度お試しください。";
+};
 
 $("bookBtn").onclick = async () => {
   const name = $("fName").value.trim();
@@ -427,7 +590,7 @@ $("bookBtn").onclick = async () => {
   const err = r && r.error;
   const M = {
     taken:  "ごめんなさい、その日時はちょうど埋まってしまいました。別の日時を選んでください。",
-    limit:  "このメールアドレスでは、すでにご予約があります。\n変更は、確認メールに返信してください。",
+    limit:  "このメールアドレスでは、すでにご予約があります。\n日時の変更・キャンセルは、確認メールのリンクからできます。",
     closed: "ただいま受付をしていません。",
     email:  "メールアドレスを正しく入力してください。",
     busy:   "ただいま混み合っています。少し時間をおいて、もう一度お試しください。",
