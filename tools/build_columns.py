@@ -26,12 +26,12 @@ BASE_URL = "https://columns.l-mine.com/"      # 本番の公開ドメイン（si
 # href=None のメニューは「準備中」表示（span.soon＝リンク無効・独自版が未整備の項目）。
 NAV = [
     ("ホーム", "https://columns.l-mine.com/", False),
-    ("行動経済学への想い", "https://columns.l-mine.com/behavioral-economics-lp.html", False),
-    ("コラム", "index.html", True),
+    ("行動経済学への想い", "https://columns.l-mine.com/behavioral-economics-lp", False),
+    ("コラム", "./", True),
     ("オンラインコース一覧", None, False),  # 準備中（独自のコース一覧ページ未整備）
-    ("動画・オンラインコース視聴", "https://columns.l-mine.com/elabo-plus-lp.html", False),
-    ("KINDLE小説", "https://columns.l-mine.com/book-intro-dark.html", False),
-    ("お問い合わせ", "https://columns.l-mine.com/contact.html", False),
+    ("動画・オンラインコース視聴", "https://columns.l-mine.com/elabo-plus-lp", False),
+    ("KINDLE小説", "https://columns.l-mine.com/book-intro-dark", False),
+    ("お問い合わせ", "https://columns.l-mine.com/contact", False),
     ("ログイン", "https://columns.l-mine.com/app/", False),  # エルラボ＋（Firebase認証）
 ]
 FOOT_LINKS = [
@@ -45,9 +45,9 @@ INSTA = "https://www.instagram.com/tooru_lab/"
 X_URL = "https://x.com/LMeta321"
 LP_URL = "https://l-mine.com/business/the-3-2-1-lab"
 APP_URL = "https://columns.l-mine.com/app/"           # 会員制の動画視聴Webアプリ「エルラボ＋」本体
-ELABO_LP = "https://columns.l-mine.com/elabo-plus-lp.html"  # エルラボ＋の案内LP（コラム内の誘導はこちら経由）
+ELABO_LP = "https://columns.l-mine.com/elabo-plus-lp"  # エルラボ＋の案内LP（コラム内の誘導はこちら経由）
 SHINDAN_URL = "https://columns.l-mine.com/shindan-entry/"  # SNS事業の現在地診断（ショートLP＝唯一の入口。診断本体のURLは配らない）
-QUIZ_URL = "https://columns.l-mine.com/kiso_quiz.html"      # 行動経済学クイズ（2級が入口。ページ上部から1級へ移動できる）
+QUIZ_URL = "https://columns.l-mine.com/kiso_quiz"      # 行動経済学クイズ（2級が入口。ページ上部から1級へ移動できる）
 TEMPLATE_FROM = 98                                # この番号以降のコラムに エルラボ＋ の案内を付与（オファーテンプレ）
 ELABO_OPTIN_FROM = 100                            # この番号以降は「エルラボ＋」を主オプトインに（No.100=アプリリリース。99以下はメルマガ主体のまま）
 ELABO_GAS_URL = "https://script.google.com/macros/s/AKfycbzoOGUIcrH4yOWYyC7MzhvqRdxZqhhh3svfshpSdd0ht2LVUcVQSWyZhJrAG10wVxBT/exec"  # エルラボ＋アプリと同一のGAS
@@ -294,7 +294,7 @@ def inline(s):
     # コラム間参照 #NN / #コラムNN → 該当記事へリンク（存在する番号のみ・退避）
     def xref(m, disp):
         n = int(m.group(1))
-        return hold(f'<a href="column{n}.html">{disp}</a>') if n in VALID_NUMS else m.group(0)
+        return hold(f'<a href="column{n}">{disp}</a>') if n in VALID_NUMS else m.group(0)
     s = re.sub(r'#コラム(\d+)', lambda m: xref(m, f'#コラム{m.group(1)}'), s)
     s = re.sub(r'(?<![">\d\x00])#(\d+)', lambda m: xref(m, f'#{m.group(1)}'), s)
     # 強調
@@ -507,7 +507,7 @@ def recommended_html(n, cols):
     if not picks:
         return ''
     cards = "\n".join(
-        f'''        <a class="rec-card" href="column{c["number"]}.html">
+        f'''        <a class="rec-card" href="column{c["number"]}">
           {thumb_html(c, "rec-thumb")}
           <div class="rec-b"><span class="rec-m">{label(c)}</span><h3 class="rec-t">{html.escape(c["title"])}</h3></div>
         </a>'''
@@ -580,7 +580,7 @@ def related_html(c, cols):
     if not picks:
         return ''
     cards = "\n".join(
-        f'''        <a class="rel-card" href="column{x["number"]}.html">
+        f'''        <a class="rel-card" href="column{x["number"]}">
           {thumb_html(x, "rel-thumb")}
           <div class="rel-b"><span class="rel-m">{label(x)}</span><span class="rel-t">{html.escape(x["title"])}</span></div>
         </a>'''
@@ -685,12 +685,12 @@ def render_article(c, cols):
     i = ids.index(n)
     older = ids[i-1] if i > 0 else None            # 前の記事（日付が古い）
     newer = ids[i+1] if i < len(ids)-1 else None   # 次の記事（日付が新しい）
-    prev_html = f'<a class="prev" href="column{older}.html">&larr; 前の記事</a>' if older else '<span></span>'
-    next_html = f'<a class="next" href="column{newer}.html">次の記事 &rarr;</a>' if newer else '<span></span>'
+    prev_html = f'<a class="prev" href="column{older}">&larr; 前の記事</a>' if older else '<span></span>'
+    next_html = f'<a class="next" href="column{newer}">次の記事 &rarr;</a>' if newer else '<span></span>'
     # 最近の記事（自分以外、日付降順4件）
     recents = [x for x in sorted(cols, key=lambda z: (z["date"], z["number"]), reverse=True) if x["number"] != n][:4]
     rec_html = "\n        ".join(
-        f'<a href="column{r["number"]}.html">{html.escape(r["title"])}<span class="d">{label(r)} — {r["date_disp_short"]}</span></a>'
+        f'<a href="column{r["number"]}">{html.escape(r["title"])}<span class="d">{label(r)} — {r["date_disp_short"]}</span></a>'
         for r in recents)
     # ヒーロー（画像が無ければ枠ごと省略）
     if hero_exists(n):
@@ -763,7 +763,7 @@ def render_article(c, cols):
 
     <div class="filed"><span class="lab">Filed under</span>{tags}</div>
 
-    <nav class="pager">{prev_html}<a class="home" href="index.html">Index</a>{next_html}</nav>
+    <nav class="pager">{prev_html}<a class="home" href="./">Index</a>{next_html}</nav>
   </main>
 
   <aside class="side">
@@ -789,13 +789,17 @@ def render_article(c, cols):
 def page_file(p):
     return "index.html" if p == 1 else f"columns-{p}.html"
 
+def page_href(p):
+    """一覧ページへのリンク先（Cloudflare Pages の実URL。index.html は ./、columns-N.html は columns-N）。"""
+    return "./" if p == 1 else f"columns-{p}"
+
 def pagination_html(page, pages):
     if pages <= 1:
         return ""
     def num(p):
-        return f'<span class="pn-num current">{p}</span>' if p == page else f'<a class="pn-num" href="{page_file(p)}">{p}</a>'
-    prev = f'<a class="pn-side" href="{page_file(page-1)}">&larr; 前へ</a>' if page > 1 else '<span class="pn-side off">&larr; 前へ</span>'
-    nxt = f'<a class="pn-side" href="{page_file(page+1)}">次へ &rarr;</a>' if page < pages else '<span class="pn-side off">次へ &rarr;</span>'
+        return f'<span class="pn-num current">{p}</span>' if p == page else f'<a class="pn-num" href="{page_href(p)}">{p}</a>'
+    prev = f'<a class="pn-side" href="{page_href(page-1)}">&larr; 前へ</a>' if page > 1 else '<span class="pn-side off">&larr; 前へ</span>'
+    nxt = f'<a class="pn-side" href="{page_href(page+1)}">次へ &rarr;</a>' if page < pages else '<span class="pn-side off">次へ &rarr;</span>'
     nums = "".join(num(p) for p in range(1, pages + 1))
     return f'<nav class="pagenav">{prev}<span class="pn-nums">{nums}</span>{nxt}</nav>'
 
@@ -809,7 +813,7 @@ def render_index(page_cols, page, pages):
         cls = "post" if has_img else "post noimg"
         thumb = f'<div class="thumb"><img src="assets/column{n}-hero.jpg" alt=""></div>' if has_img else ''
         thumb_line = f'      {thumb}\n' if thumb else ''
-        posts.append(f'''    <a class="{cls}" href="column{n}.html">
+        posts.append(f'''    <a class="{cls}" href="column{n}">
 {thumb_line}      <div class="pbody">
         <div class="meta">{label(c)} — {html.escape(c["date_disp_short"])}</div>
         <h2>{html.escape(c["title"])}</h2>

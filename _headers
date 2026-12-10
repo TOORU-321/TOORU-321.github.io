@@ -1,0 +1,8 @@
+# Cloudflare Pages のヘッダー設定（2026-12-10）
+# 仮URL（*.pages.dev）は本番 columns.l-mine.com と同じ中身なので、検索エンジンに載せない。
+# 本番ドメインには何も付けない（この2ブロックは pages.dev のときだけ効く）。
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
