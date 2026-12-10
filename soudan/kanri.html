@@ -87,15 +87,19 @@
   .chk input{width:17px;height:17px;accent-color:var(--gold)}
   .res{font-size:13px;margin-top:8px;white-space:pre-wrap} .res.ok{color:var(--ok)} .res.ng{color:var(--err)}
   .empty{color:var(--ink-soft);font-size:14px;text-align:center;padding:22px 0}
+  .typesw{display:flex;gap:6px;margin:8px 0 4px}
+  .typesw a{flex:1;text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px;color:var(--ink-soft);font-size:13px;text-decoration:none;background:var(--panel)}
+  .typesw a.on{border-color:var(--gold-2);color:var(--gold);font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="brand">ELABO＋ 管理者</div>
-  <h1>個別相談の予約一覧</h1>
+  <div class="typesw" id="typesw"></div>
+  <h1><span data-tname>個別相談</span>の予約一覧</h1>
   <p class="lead">ここから日時の変更・キャンセルができます。Googleカレンダーの予定も一緒に動きます／消えます。<br>
     とーるさんの操作には「24時間前まで」の締め切りはかかりません。<br>
-    <a href="./" target="_blank" rel="noopener">予約ページを開く ↗</a>　<a href="edit.html">フォームの設定 →</a></p>
+    <a href="./" data-keep target="_blank" rel="noopener">予約ページを開く ↗</a>　<a href="edit.html" data-keep>フォームの設定 →</a></p>
 
   <div class="tabs hidden" id="tabs"><button type="button" data-all="0" class="on">これからの予約</button><button type="button" data-all="1">すべて（キャンセル・終了も）</button></div>
   <div class="state" id="state"><div class="dots"><i></i><i></i><i></i></div>読み込んでいます</div>
@@ -115,6 +119,19 @@ const firebaseConfig = {
   appId: "1:452649305918:web:4bef5bae57aee4d86c4e6f"
 };
 const $ = id => document.getElementById(id);
+const STYPE = (new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 20);
+const TNAME = STYPE === "shinsa" ? "参加審査面談" : "個別相談";
+const QS = STYPE ? "?t=" + STYPE : "";
+(function(){   // 種類の切り替え（個別相談／参加審査面談）と、見出し・リンク
+  const sw = document.getElementById("typesw");
+  [["", "個別相談"], ["shinsa", "参加審査面談（エルラボ2.0）"]].forEach(([t, l]) => {
+    const a = document.createElement("a"); a.href = location.pathname + (t ? "?t=" + t : ""); a.textContent = l;
+    if(t === STYPE) a.className = "on"; sw.appendChild(a);
+  });
+  document.querySelectorAll("[data-tname]").forEach(x => { x.textContent = TNAME; });
+  document.querySelectorAll("a[data-keep]").forEach(x => { x.href = x.getAttribute("href") + QS; });
+})();
+
 let USER = null, ALL = "0";
 let fbAuth = null;
 try{ firebase.initializeApp(firebaseConfig); fbAuth = firebase.auth(); }catch(e){ fbAuth = null; }
@@ -130,7 +147,9 @@ async function post(params, waitMs){
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), waitMs || 25000);
   try{
-    const r = await fetch(GAS_URL, { method:"POST", body:new URLSearchParams(params), signal:ac.signal });
+    const body = new URLSearchParams(params);
+    if(STYPE) body.set("type", STYPE);
+    const r = await fetch(GAS_URL, { method:"POST", body:body, signal:ac.signal });
     return await r.json();
   } finally { clearTimeout(t); }
 }
