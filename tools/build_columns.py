@@ -677,6 +677,28 @@ def note_link_html(c):
       <a href="{html.escape(url)}" target="_blank" rel="noopener" onclick="try{{if(window.gtag)gtag('event','note_click',{{item_id:'column{n}'}})}}catch(e){{}}">noteで読む &rarr;</a>
     </aside>'''
 
+# ローンチ脱却導線（/michi/）への案内（本文のすぐ下・2026-12-10 とーる依頼）。
+# frontmatter に michi_cta: true がある記事だけ出す。「2つの系統・戦略」の回（#9 #79 #80 #89 #99）に付けた。
+# 書かないこと（導線側との約束）：AIで作った話・値段・限定の期間・動画の本数。行き先は /michi/ だけ（その先のページへ直接つながない）。
+def michi_cta_html(c):
+    if c.get("michi_cta", "").strip().lower() != "true" or c.get("member_gate_id"):
+        return ""
+    n = c["number"]
+    url = ("https://columns.l-mine.com/michi/?utm_source=column&utm_medium=cta"
+           f"&utm_campaign=michi&utm_content=column{n}")
+    return f'''<style>
+.michi-cta{{max-width:680px;margin:32px 0 0;padding:22px 22px 20px;background:#fbf8f1;border:1px solid #d9c9a3;border-left:4px solid #b8923e}}
+.michi-cta .h{{margin:0 0 10px;font-size:17px;font-weight:700;color:#2b2720;letter-spacing:.02em}}
+.michi-cta p{{margin:0;font-size:14.5px;line-height:1.9;color:#3a362e}}
+.michi-cta a{{display:inline-block;margin-top:14px;padding:11px 20px;background:#2b2720;color:#fff;font-size:14px;font-weight:600;text-decoration:none;border-radius:2px}}
+.michi-cta a:hover{{background:#8a6f36}}
+</style>
+    <aside class="michi-cta" aria-label="無料の動画のご案内">
+      <p class="h">告知した日しか売れない方へ</p>
+      <p>毎回の告知で、疲れていませんか。<br>告知していない日にも売れていく「道」の考え方を、15分の動画にまとめました。<br>無料で、メールアドレスを入れるとすぐに見られます。</p>
+      <a href="{html.escape(url)}" onclick="try{{if(window.gtag)gtag('event','michi_cta_click',{{item_id:'column{n}'}})}}catch(e){{}}">無料で15分の動画を見る &rarr;</a>
+    </aside>'''
+
 # ---------- 記事ページ ----------
 def render_article(c, cols):
     n = c["number"]
@@ -754,7 +776,7 @@ def render_article(c, cols):
       {body}{gate_html}{sign_after_gate}
     </div>
 
-{share_html(c)}
+{michi_cta_html(c)}{share_html(c)}
 {note_link_html(c)}
 {related_html(c, cols)}
 {shindan_footer()}
