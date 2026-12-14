@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>個別相談のご予約｜エルラボ＋</title>
-<meta name="description" content="とーる（エルラボ＋）の個別相談のご予約ページです。空いている日時を選んでお申し込みください。">
+<title>ご予約｜エルラボ＋</title>
+<meta name="description" content="とーる（エルラボ＋）のご予約ページです。空いている日時を選んでお申し込みください。">
 <link rel="icon" href="/lab-mark-256.png" sizes="any">
 <style>
   :root{
@@ -90,7 +90,7 @@
 <body>
 <div class="wrap">
   <div class="brand" id="brandTop">ELABO＋ ／ とーる</div>
-  <h1 id="title">個別相談のご予約</h1>
+  <h1 id="title">ご予約</h1>
   <div class="desc" id="desc"></div>
   <div class="meta" id="meta"></div>
   <div class="adminbar hidden" id="adminBar"><a href="edit.html">⚙ フォームの項目を編集（管理者だけに見えています）</a></div>
@@ -399,7 +399,7 @@ async function load(keepPick){
   $("loading").classList.add("hidden");
   // 管理者（アプリに admin でログイン中）にだけ「フォームの項目を編集」を出す。保存はサーバーが admin を確かめる
   try{ const s = JSON.parse(localStorage.getItem("lmine_member") || "null"); $("adminBar").classList.toggle("hidden", !(USER && s && (s.tags || []).some(t => String(t).toLowerCase() === "admin"))); }catch(e){}
-  $("title").textContent = d.title || (STYPE === "shinsa" ? "参加審査面談のご予約" : "個別相談のご予約");
+  $("title").textContent = d.title || (STYPE === "shinsa" ? "参加審査面談のご予約" : "ご予約ページ");
   document.title = $("title").textContent + ($("title").textContent.indexOf(BRAND) >= 0 ? "" : "｜" + BRAND);
   $("desc").textContent = d.desc || "";
   const meta = [];
