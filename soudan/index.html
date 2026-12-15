@@ -586,6 +586,11 @@ $("bookBtn").onclick = async () => {
   //   送り直して「limit」が返ったら、1回目が入っていたということ＝予約完了として扱う。
   const params = { action:"soudan_book", idt: loggedIn ? await idToken() : "", email: loggedIn ? "" : email,
                    name:name, topic:topic, detail:detail, answers:JSON.stringify(ans), slot:PICK.k, hp:$("fWeb").value };
+  // LINE（プロライン）から案内ページを通って来た人：uid と友だち名を一緒に送る（案内ページが端末に控えたもの）
+  try{
+    const ln = JSON.parse(localStorage.getItem("soudan_line_v1") || "null");
+    if(ln && ln.uid && Date.now() - Number(ln.t || 0) < 30 * 86400000){ params.lineuid = String(ln.uid); params.lname = String(ln.name || ""); }
+  }catch(_e){}
   const waits = [25000, 30000, 40000];
   let r = null, timedOut = false;
   for(let i = 0; i < waits.length; i++){

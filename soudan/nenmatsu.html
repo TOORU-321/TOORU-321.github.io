@@ -12,6 +12,23 @@
 <meta property="og:title" content="今年のモヤモヤは、今年のうちに。｜年末だけの「頭の中の大そうじ」">
 <meta property="og:description" content="とーると1対1で2時間。頭の中のモヤモヤを、一緒に片づけませんか。Zoom・無料。12月26日（土）まで。">
 <link rel="icon" href="/lab-mark-256.png" sizes="any">
+<!-- LINE（プロライン）から来た人：uid と友だち名を受け取って、この端末に控える。URLからはすぐ消す（アクセス解析に名前を渡さないため、計測タグより前に置く）。予約のときに一緒に送る -->
+<script>
+(function(){
+  try{
+    var q = new URLSearchParams(location.search);
+    var uid = (q.get('uid') || '').trim(), nm = (q.get('name') || '').trim();
+    if (!q.has('uid') && !q.has('name')) return;
+    if (/^[A-Za-z0-9_-]{6,64}$/.test(uid)) {
+      if (nm.indexOf('%%') >= 0 || nm.indexOf('[[') >= 0) nm = '';
+      try { localStorage.setItem('soudan_line_v1', JSON.stringify({ uid: uid, name: nm.slice(0, 40), t: Date.now() })); } catch (_) {}
+    }
+    q.delete('uid'); q.delete('name');
+    var rest = q.toString();
+    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+  }catch(_){}
+})();
+</script>
 <!-- Google tag (gtag.js)：ほかのLPと同じ。本番ドメインだけ数える -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLV00VTDZL"></script>
 <script>
