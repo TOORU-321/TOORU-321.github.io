@@ -70,7 +70,21 @@ RECOMMENDED = [112, 107, 103, 89, 73, 71, 65]
 
 # 診断の案内。読んだ直後に、自分の事業へ当ててみてもらうための入口。
 # リンク先はショートLPに一本化する（診断本体のURLは配らない）。
-def shindan_footer():
+SHINDAN_TYPE_URL = "https://columns.l-mine.com/shindan-type/"  # 伝わり方タイプ診断（10問・約1分）
+
+
+def shindan_footer(c=None):
+    # frontmatter に shindan_type: true がある記事は、伝わり方タイプ診断へ向ける
+    # （#89「どっちのタイプか」の回。診断LPのフッターからも#89へリンクしていて相互になる・2026-12-15）
+    if c and c.get("shindan_type", "").strip().lower() == "true":
+        n = c["number"]
+        url = (SHINDAN_TYPE_URL + "?utm_source=column&utm_medium=footer"
+               f"&utm_campaign=shindan_type&utm_content=column{n}")
+        return f'''    <aside class="optin optin-shindan">
+      <div class="optin-k">約1分で分かる｜SNSの伝わり方タイプ診断</div>
+      <p>話すと伝わるタイプか、見せて惹きつけるタイプか。10問に答えるだけで、あなたに合った伝え方の型が分かります。登録不要・無料です。</p>
+      <a class="optin-btn" href="{html.escape(url)}" target="_blank" rel="noopener">あなたはどっちのタイプ？ 無料で診断する →</a>
+    </aside>'''
     return f'''    <aside class="optin optin-shindan">
       <div class="optin-k">約3分で分かる｜SNS事業の現在地診断</div>
       <p>やることは分かっていても、どれから手をつけるかで迷う。全21問・5択で、お客様・商品・届け方を5つの軸から見て、「いま、最初に整えたい一か所」をお返しします。登録不要・無料です。</p>
@@ -779,7 +793,7 @@ def render_article(c, cols):
 {michi_cta_html(c)}{share_html(c)}
 {note_link_html(c)}
 {related_html(c, cols)}
-{shindan_footer()}
+{shindan_footer(c)}
 {quiz_footer()}
 {optin_footer(n)}
 
