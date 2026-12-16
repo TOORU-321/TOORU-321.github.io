@@ -120,15 +120,16 @@ const firebaseConfig = {
 };
 const $ = id => document.getElementById(id);
 const STYPE = (new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 20);
-const TNAME = STYPE === "shinsa" ? "参加審査面談" : "個別相談";
+const TNAME = STYPE === "shinsa" ? "参加審査面談" : STYPE === "vip" ? "マンツーマンセッション" : "個別相談";
 const QS = STYPE ? "?t=" + STYPE : "";
 (function(){   // 種類の切り替え（個別相談／参加審査面談）と、見出し・リンク
   const sw = document.getElementById("typesw");
-  [["", "個別相談"], ["shinsa", "参加審査面談（エルラボ2.0）"]].forEach(([t, l]) => {
+  [["", "個別相談"], ["shinsa", "参加審査面談（エルラボ2.0）"], ["vip", "マンツーマンセッション（月額サポート）"]].forEach(([t, l]) => {
     const a = document.createElement("a"); a.href = location.pathname + (t ? "?t=" + t : ""); a.textContent = l;
     if(t === STYPE) a.className = "on"; sw.appendChild(a);
   });
   document.querySelectorAll("[data-tname]").forEach(x => { x.textContent = TNAME; });
+  document.title = document.title.replace("個別相談", TNAME).replace("エルラボ＋", STYPE === "shinsa" ? "エルラボ2.0" : "エルラボ＋");
   document.querySelectorAll("a[data-keep]").forEach(x => { x.href = x.getAttribute("href") + QS; });
 })();
 

@@ -2246,7 +2246,7 @@ const platLabel    = { vimeo:"Vimeo", youtube:"YouTube", drive:"動画", cloudfl
 // スプシに貼るURLがフル形式なら各動画から自動取得するので、これは「UIDだけ貼った時」の予備。
 const CF_SUB       = "640z7yea5jqzy33p";
 function cfBase(v){ const s = (v && v.sub) || CF_SUB; return s ? ("https://customer-" + s + ".cloudflarestream.com") : "https://iframe.videodelivery.net"; }
-const APP_VERSION  = "1.6.6";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
+const APP_VERSION  = "1.6.7";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
 
 /* ===== ランク（積み上げ式）：上位は下位の動画も視聴可 ===== */
 const RANK = { guest:0, free:1, plus:2, support:3 };
@@ -2593,8 +2593,8 @@ function myPageServices(){
     { name:"個別相談",             unlockTag:null,  until:null, url:null,
       activeDesc:"", lockedHint:"特別なご案内のときに解放されます" },
     { name:"マンツーマンミーティング", unlockTag:"vip", until:null,
-      url:"https://dn15jkbd.autosns.app/addfriend/s/aK6Cn5eBu8/@144htozo",
-      activeDesc:"LINEで日程を選んで予約できます", lockedHint:"特別なご案内のときに解放されます" }
+      url:"https://columns.l-mine.com/soudan/?t=vip",   // 2026-12-16 LINE（プロライン）の日程えらび → アプリの予約ページへ。前のURL：https://dn15jkbd.autosns.app/addfriend/s/aK6Cn5eBu8/@144htozo
+      activeDesc:"空いている日時を選んで予約できます", lockedHint:"特別なご案内のときに解放されます" }
   ];
 }
 function svcUnlocked(s){

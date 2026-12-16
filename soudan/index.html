@@ -104,6 +104,12 @@
 
   <div class="card hidden" id="closedBox"><p class="empty" id="closedMsg">ただいま受付をしていません。</p></div>
 
+  <!-- 決まった会員だけの予約（?t=vip）で、ログインしていない／対象でない人に出す -->
+  <div class="card hidden" id="gateBox">
+    <p class="empty" id="gateMsg" style="white-space:pre-line;line-height:1.9"></p>
+    <a class="primary hidden" id="gateBtn" href="/app/?p=mypage" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none">アプリを開く</a>
+  </div>
+
   <div class="card hidden" id="mineBox">
     <h2>📅 ご予約済みです</h2>
     <p id="mineList" style="font-size:15px;color:var(--gold);font-weight:700"></p>
@@ -191,7 +197,7 @@ const $ = id => document.getElementById(id);
 let USER = null, SLOTS = [], PICK = null;
 // 確認メールのリンク（#m=キー）。# のうしろはサーバーにも解析にも送られない
 const TOK = ((location.hash || "").match(/[#&]m=([0-9a-f]{20,80})/i) || [])[1] || "";
-// 予約の種類：?t=shinsa＝エルラボ2.0 参加審査面談（なし＝個別相談）。サーバーには type で渡す
+// 予約の種類：?t=shinsa＝エルラボ2.0 参加審査面談／?t=vip＝マンツーマンセッション（月額サポート＝タグ vip の人だけ・ログインが要る）／なし＝個別相談。サーバーには type で渡す
 const STYPE = (new URLSearchParams(location.search).get("t") || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 20);
 const BRAND = STYPE === "shinsa" ? "エルラボ2.0" : "エルラボ＋";
 // 審査面談の予約が終わったら、完了画面で公式LINEの登録を軽く案内する（サーバーの返事 r.line が優先）
@@ -200,6 +206,10 @@ if(STYPE === "shinsa"){
   document.getElementById("title").textContent = "参加審査面談のご予約";
   document.getElementById("formHead").textContent = "お名前と事前のご質問";
   document.getElementById("brandTop").textContent = "ELABO 2.0 ／ とーる";
+}
+if(STYPE === "vip"){
+  document.getElementById("title").textContent = "マンツーマンセッションのご予約";
+  document.getElementById("formHead").textContent = "お名前と、今回話したいこと";
 }
 document.querySelector("#adminBar a").href = "edit.html" + (STYPE ? "?t=" + STYPE : "");
 let MODE = "book", MG = null;   // MODE：book（新しく予約）／change（日時を変更）。MG＝いまの予約の様子
@@ -399,7 +409,7 @@ async function load(keepPick){
   $("loading").classList.add("hidden");
   // 管理者（アプリに admin でログイン中）にだけ「フォームの項目を編集」を出す。保存はサーバーが admin を確かめる
   try{ const s = JSON.parse(localStorage.getItem("lmine_member") || "null"); $("adminBar").classList.toggle("hidden", !(USER && s && (s.tags || []).some(t => String(t).toLowerCase() === "admin"))); }catch(e){}
-  $("title").textContent = d.title || (STYPE === "shinsa" ? "参加審査面談のご予約" : "ご予約ページ");
+  $("title").textContent = d.title || (STYPE === "shinsa" ? "参加審査面談のご予約" : STYPE === "vip" ? "マンツーマンセッションのご予約" : "ご予約ページ");
   document.title = $("title").textContent + ($("title").textContent.indexOf(BRAND) >= 0 ? "" : "｜" + BRAND);
   $("desc").textContent = d.desc || "";
   const meta = [];
@@ -408,6 +418,19 @@ async function load(keepPick){
   if(d.price) meta.push("💴 " + d.price);
   $("meta").innerHTML = ""; meta.forEach(t => { const s = document.createElement("span"); s.textContent = t; $("meta").appendChild(s); });
 
+  // 決まった会員だけの予約（マンツーマンセッション）：ログインしていない／対象でない人には、案内だけ出す
+  $("gateBox").classList.add("hidden");
+  if(d.gate){
+    $("bookBox").classList.add("hidden");
+    $("gateBox").classList.remove("hidden");
+    if(d.gate === "login"){
+      $("gateMsg").textContent = "このご予約は、月額サポートの方専用です。\nエルラボ＋のアプリにログインしてから、マイページの「マンツーマンミーティング」を開いてください。";
+      $("gateBtn").classList.remove("hidden");
+    } else {
+      $("gateMsg").textContent = "このご予約は、月額サポートの方専用です。\nログイン中のアカウントでは、ご予約いただけません。\nお心当たりのある方は info@l-mine.com までご連絡ください。";
+    }
+    return;
+  }
   // 予約の確認・変更・キャンセル（確認メールのリンクから／ログイン中で予約がある人）
   if(TOK && d.badTok){ renderManage(null); return; }
   if(d.manage && (TOK || d.manage.state === "active" || d.manage.state === "late")){
@@ -621,7 +644,8 @@ $("bookBtn").onclick = async () => {
     email:  "メールアドレスを正しく入力してください。",
     busy:   "ただいま混み合っています。少し時間をおいて、もう一度お試しください。",
     input:  "入力内容をご確認ください。",
-    login:  "ログインの確認ができませんでした。ページを開き直してください。"
+    login:  "ログインの確認ができませんでした。ページを開き直してください。",
+    member: "このご予約は、月額サポートの方専用です。"
   };
   $("msg").textContent = (err === "input" && r.field) ? ("「" + r.field + "」をご確認ください。") : (M[err] || "予約できませんでした。時間をおいて、もう一度お試しください。");
   if(err === "taken"){
