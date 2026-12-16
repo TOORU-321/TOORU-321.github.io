@@ -1864,6 +1864,7 @@ a{text-decoration:none}
       <label>公開範囲</label>
       <select id="nf-audience">
         <option value="全員">全員に公開</option>
+        <option value="登録者限定">登録者限定（ログインしている人は読める／ゲストはモザイク表示）</option>
         <option value="会員限定">メンバー限定（有料メンバーのみ／他はモザイク表示）</option>
       </select>
       <label class="nf-check"><input type="checkbox" id="nf-pub" checked> アプリに表示する（オフ＝メール専用・一覧に出しません）</label>
@@ -2246,7 +2247,7 @@ const platLabel    = { vimeo:"Vimeo", youtube:"YouTube", drive:"動画", cloudfl
 // スプシに貼るURLがフル形式なら各動画から自動取得するので、これは「UIDだけ貼った時」の予備。
 const CF_SUB       = "640z7yea5jqzy33p";
 function cfBase(v){ const s = (v && v.sub) || CF_SUB; return s ? ("https://customer-" + s + ".cloudflarestream.com") : "https://iframe.videodelivery.net"; }
-const APP_VERSION  = "1.6.7";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
+const APP_VERSION  = "1.6.8";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
 
 /* ===== ランク（積み上げ式）：上位は下位の動画も視聴可 ===== */
 const RANK = { guest:0, free:1, plus:2, support:3 };
@@ -4267,10 +4268,13 @@ function newsItemEl(n){
   const mailOnly = (n.pub === false);
   if(mailOnly && !admin) return null;                                   // メール専用は管理者だけ（GASでも除外済み）
   const srvLocked = (n.locked === true);                                  // サーバーが中身を渡さなかった（本人確認できず）
-  const locked = (memberOnly && !admin && currentRank() < RANK.plus) || srvLocked;     // 無料登録・ゲストはモザイク
+  const regOnly = !memberOnly && /登録者/.test(String(n.audience||""));   // 登録者限定（2026-12-16）：ログインしている人は読める／ゲストだけモザイク
+  const guestLocked = regOnly && !admin && currentRank() < RANK.free;
+  const locked = (memberOnly && !admin && currentRank() < RANK.plus) || guestLocked || srvLocked;     // 無料登録・ゲストはモザイク
   const el = document.createElement("div"); el.className = "news-item" + (locked ? " locked" : "") + (mailOnly ? " mailonly" : ""); el.dataset.nid = String(n.id);
   let badges = "";
   if(memberOnly) badges += `<span class="ni-badge member">🔒メンバー限定</span>`;
+  if(guestLocked) badges += `<span class="ni-badge member">🔒登録者限定</span>`;
   if(mailOnly) badges += `<span class="ni-badge mail">✉️メール専用</span>`;
   let imgRaw = String(n.image||""); let imgBelow = false;
   if(/^below\|/i.test(imgRaw)){ imgBelow = true; imgRaw = imgRaw.replace(/^below\|/i, ""); }   // 「下」指定
@@ -4283,10 +4287,11 @@ function newsItemEl(n){
   if(locked){
     const cta = document.createElement("div"); cta.className = "ni-lockcta";
     const relogin = srvLocked && currentRank() >= RANK.plus;   // メンバーなのに中身が届かなかった＝ログインの確認が切れている
-    cta.innerHTML = relogin ? `<span>🔒 ログインの確認ができず、内容を表示できませんでした</span>` : `<span>🔒 このお知らせは<b>メンバー限定</b>です</span>`;
+    cta.innerHTML = relogin ? `<span>🔒 ログインの確認ができず、内容を表示できませんでした</span>` : (guestLocked && !srvLocked) ? `<span>🔒 このお知らせは<b>無料登録</b>すると読めます</span>` : `<span>🔒 このお知らせは<b>メンバー限定</b>です</span>`;
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "nl-join";
-    btn.textContent = relogin ? "ログインし直す" : ((SESSION && SESSION.email) ? "会員プランを見る" : "ログイン / 登録");
-    btn.onclick = () => { if(relogin){ closeNews(); openLogin(); } else if(SESSION && SESSION.email){ showToast("会員プランのご案内は準備中です。"); } else { closeNews(); openLogin(); } };
+    const toLogin = guestLocked && !srvLocked;   // 登録者限定のモザイク＝ログイン／登録へ
+    btn.textContent = relogin ? "ログインし直す" : ((SESSION && SESSION.email && !toLogin) ? "会員プランを見る" : "ログイン / 登録");
+    btn.onclick = () => { if(relogin || toLogin){ closeNews(); openLogin(); } else if(SESSION && SESSION.email){ showToast("会員プランのご案内は準備中です。"); } else { closeNews(); openLogin(); } };
     cta.appendChild(btn); el.appendChild(cta);
     return el;   // モザイク時はアンケート・いいねは出さない
   }
@@ -4364,11 +4369,13 @@ function newsCompactEl(n){
   const memberOnly = /会員限定|会員|有料|member/i.test(String(n.audience||""));
   const mailOnly = (n.pub === false);
   if(mailOnly && !admin) return null;
-  const locked = (memberOnly && !admin && currentRank() < RANK.plus) || n.locked === true;
+  const guestLocked = !memberOnly && /登録者/.test(String(n.audience||"")) && !admin && currentRank() < RANK.free;   // 登録者限定：ゲストだけモザイク
+  const locked = (memberOnly && !admin && currentRank() < RANK.plus) || guestLocked || n.locked === true;
   const el = document.createElement("div");
   el.className = "news-compact" + (locked ? " locked" : ""); el.dataset.nid = String(n.id);
   let badge = "";
   if(memberOnly) badge = `<span class="nc-badge member">メンバーのみ</span>`;
+  else if(guestLocked) badge = `<span class="nc-badge member">登録者のみ</span>`;
   else if(mailOnly) badge = `<span class="nc-badge mail">メール専用</span>`;
   el.innerHTML = `<span class="nc-date">${escapeHtml(fmtNewsDate(n.date))}</span><span class="nc-title">${escapeHtml(n.title)}</span>${badge}<span class="nc-arrow">›</span>`;
   el.addEventListener("click", () => { const full = newsItemEl(n); if(full) el.replaceWith(full); });
