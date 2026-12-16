@@ -348,7 +348,10 @@ def note_reading_units(lines, sentence_breaks_only=False):
                 re.sub(r'^[「『（(]+', '', candidate),
             )
             # 短い一言だけが孤立する場合は、直前の行につないで不自然な空行を防ぐ。
-            if units and (continues_previous or ((candidate_len < 11 or previous_len < 9) and previous_len + candidate_len <= 34)):
+            # 番号つき・記号つきの箇条書きは1項目1行のまま（前後の行とつながない）
+            list_item = r'^(\d+[.．、]\s|[・→]|- )'
+            is_list = re.match(list_item, candidate) or (units and re.match(list_item, units[-1]))
+            if units and not is_list and (continues_previous or ((candidate_len < 11 or previous_len < 9) and previous_len + candidate_len <= 34)):
                 units[-1] += candidate
             else:
                 units.append(candidate)
@@ -695,7 +698,8 @@ def note_link_html(c):
 # frontmatter に michi_cta: true がある記事だけ出す。「2つの系統・戦略」の回（#9 #79 #80 #89 #99）に付けた。
 # 書かないこと（導線側との約束）：AIで作った話・値段・限定の期間・動画の本数。行き先は /michi/ だけ（その先のページへ直接つながない）。
 def michi_cta_html(c):
-    if c.get("michi_cta", "").strip().lower() != "true" or c.get("member_gate_id"):
+    # 限定の続きがある記事にも出す（ゲートのあと・共有ボタンの前／2026-12-16 #140）
+    if c.get("michi_cta", "").strip().lower() != "true":
         return ""
     n = c["number"]
     url = ("https://columns.l-mine.com/michi/?utm_source=column&utm_medium=cta"
