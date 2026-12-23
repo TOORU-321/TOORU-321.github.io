@@ -6,6 +6,17 @@
 <title>15分の動画｜告知していない日にも売れていく「道」の考え方</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="michi.css">
+<!-- Google tag (gtag.js)：本番ドメインだけ数える。アドレスの ? より後ろ（その人だけのトークン）は、計測に乗せない -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TLV00VTDZL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  if (/(^|\.)l-mine\.com$/.test(location.hostname)) gtag('config', 'G-TLV00VTDZL', {
+    page_location: location.origin + location.pathname,
+    page_referrer: (document.referrer || '').split('?')[0].split('#')[0]
+  });
+</script>
 </head>
 <body>
 
@@ -56,6 +67,7 @@
 <script>
 (function(){
   var C = window.MICHI || {};
+  function ga(n){ try { if (typeof gtag === 'function') gtag('event', n); } catch (_e) {} }   /* GA4（数だけ。だれが、は送らない） */
   var box = document.getElementById('hon');
   var f = null, v = null;
   if (C.honUid && C.streamHost) {
@@ -73,7 +85,7 @@
   var t = (new URLSearchParams(location.search).get('t') || '').trim();
   var okT = /^[a-z2-9]{32}$/.test(t) && !!C.endpoint, told = false;
   function ping(seen){ try{ fetch(C.endpoint + '?action=michi_check&t=' + t + (seen ? '&seen=1' : '')).catch(function(){}); }catch(_e){} }
-  function seenAt(sec){ if (!told && sec >= 300) { told = true; if (okT) ping(true); } }   // 5分見たら「見た」
+  function seenAt(sec){ if (!told && sec >= 300) { told = true; ga('michi_watch_5min'); if (okT) ping(true); } }   // 5分見たら「見た」
 
   /* ── 続きの案内（値段・ボタン）を出すタイミング ──
      動画が「最後に、ひとつだけ、ご案内です。」（15分32秒）に入ったら出す。それまでは動画だけ。
@@ -84,7 +96,7 @@
   var OFFER = Number(C.offerSec) || 935, sec0 = document.getElementById('tsuzuki'), shita = document.getElementById('shita'), opened = false;
   function reveal(){
     if (opened) return; opened = true;
-    sec0.hidden = false; if (shita) shita.hidden = false;
+    sec0.hidden = false; if (shita) shita.hidden = false; ga('michi_offer_show');
     try { localStorage.setItem('michi_offer_open', '1'); } catch (_e) {}
   }
   try { if (localStorage.getItem('michi_offer_open') === '1') reveal(); } catch (_e) {}
@@ -103,7 +115,7 @@
      「いつ開いたか」と「どっちの値段で決済するか」は、サーバー側が決める（ここは表示だけ）。 */
   var elP = document.getElementById('price'), elG = document.getElementById('gentei'), elK = document.getElementById('kigen');
   var b = document.getElementById('buy'), live = false, tick = null;
-  b.addEventListener('click', function(e){ if (!live) e.preventDefault(); });
+  b.addEventListener('click', function(e){ if (!live) e.preventDefault(); else ga('michi_buy_click'); });
   function yen(n){ return Number(n).toLocaleString('ja-JP') + '円（税込）'; }
   function buyOn(amount, offerToken){
     b.href = '/buy.html?course=' + encodeURIComponent(C.course) + (offerToken ? '&offer_token=' + encodeURIComponent(offerToken) : '')

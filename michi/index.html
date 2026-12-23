@@ -31,10 +31,10 @@
 (function(){
   try {
     var q = new URLSearchParams(location.search), u = q.get('lineuid');
-    if (u === null) return;
-    if (/^[A-Za-z0-9_-]{1,64}$/.test(u)) { window.__michiLineUid = u; try { sessionStorage.setItem('michi_lineuid', u); } catch (_) {}
+    if (u === null && !q.has('uid') && !q.has('name')) return;
+    if (u !== null && /^[A-Za-z0-9_-]{1,64}$/.test(u)) { window.__michiLineUid = u; try { sessionStorage.setItem('michi_lineuid', u); } catch (_) {}
       document.documentElement.classList.add('lin'); }   /* LINE の人は、メールを聞かずに動画のページへ（下の「LINE から来た人」） */
-    q.delete('lineuid');
+    q.delete('lineuid'); q.delete('uid'); q.delete('name');   /* uid・表示名は、計測に乗せない */
     var s = q.toString();
     history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
   } catch (_) {}
