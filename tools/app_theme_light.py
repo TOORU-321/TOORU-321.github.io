@@ -120,7 +120,8 @@ def map_fg(c, base=None):
     base = base or (PAGE + (1.0,))
     h, l, s = hls(c); a = c[3]
     if a <= 0.001: return c
-    if is_neutral(c) or s < 0.30:
+    chroma = max(c[0], c[1], c[2]) - min(c[0], c[1], c[2])   # ほぼ白の文字（#f7f4ec など）は、明るさのせいで彩度が高く出る。色みの幅で見る
+    if is_neutral(c) or s < 0.30 or chroma < 0.15:
         if l > 0.55:
             l2 = (1 - l) * 0.75 + 0.05
             c2 = from_hls(WARM_H, l2, 0.18, min(1.0, a + (0.12 if a < 0.999 else 0)))
