@@ -17,6 +17,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/column.css">
+<script>
+/* 色合い（黒／白）。選んだものは端末に覚える。?theme=light / ?theme=dark でも切り替わる */
+(function(){
+  var t = "dark";
+  try{
+    var q = new URLSearchParams(location.search).get("theme");
+    if(q === "light" || q === "dark"){ localStorage.setItem("lmine_theme", q); }
+    t = localStorage.getItem("lmine_theme") === "light" ? "light" : "dark";
+  }catch(e){}
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
 <style>
 /* ===== 会員動画アプリ エルラボ＋（ダーク×ゴールド） ===== */
 .page-head{position:relative;overflow:hidden;height:33.34vw;min-height:210px;max-height:330px;display:grid;place-items:center;padding:24px;text-align:center;border-bottom:none;background:#14141a}
@@ -1542,6 +1554,7 @@ a{text-decoration:none}
 
 </style>
 <!-- Firebase Authentication（compat SDK：既存の素のscript構成のまま使える） -->
+<link rel="stylesheet" href="theme-light.css?v=169">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
@@ -1925,6 +1938,23 @@ a{text-decoration:none}
   .ah-note{font-size:11px;color:#8a8575;line-height:1.8;margin-top:10px}
   .ah-later{width:100%;min-height:42px;border:none;background:none;color:#b8b3a3;font-size:12.5px;cursor:pointer;margin-top:6px}
   .ah-later:hover{color:#f0d69c}
+  /* 画面の色（黒／白）をえらぶ */
+  .th-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 16px}
+  .th-opt{border:2px solid rgba(227,195,129,.20);border-radius:16px;background:none;padding:8px 8px 11px;cursor:pointer;color:#b8b3a3;font-family:var(--gothic);font-size:13.5px;font-weight:700;letter-spacing:.06em;transition:border-color .2s,color .2s}
+  .th-opt.on{border-color:#caa75f;color:#f0d69c;box-shadow:0 0 0 3px rgba(202,167,95,.16)}
+  .th-opt .th-now{display:none;font-size:10.5px;font-weight:500;letter-spacing:.02em;margin-left:6px}
+  .th-opt.on .th-now{display:inline}
+  .th-sw{display:flex;flex-direction:column;justify-content:center;gap:7px;height:86px;border-radius:10px;margin-bottom:9px;padding:0 14px}
+  .th-sw i{display:block;height:9px;width:52%;border-radius:5px}
+  .th-sw b{display:block;height:5px;width:86%;border-radius:3px;opacity:.75}
+  .th-sw b + b{width:64%}
+  .th-sw-dark{background:#0e121a;border:1px solid #3a3528}
+  .th-sw-dark i{background:#e3c381}
+  .th-sw-dark b{background:#f7f4ec}
+  .th-sw-light{background:#f6f3ec;border:1px solid #d6cab2}
+  .th-sw-light i{background:#8a6a2c}
+  .th-sw-light b{background:#3a3226}
+  .th-pick-mp{margin:0 0 6px}
 </style>
 <div class="addhome" id="addHomeModal" hidden role="dialog" aria-modal="true" aria-label="ホーム画面に追加">
   <div class="ah-sheet">
@@ -1950,6 +1980,18 @@ a{text-decoration:none}
       <div class="ah-note" id="ahManualNote" hidden>ブラウザのメニュー（⋮）から<b>「ホーム画面に追加」</b>／<b>「アプリをインストール」</b>を選んでください。</div>
     </div>
     <button class="ah-later" id="addHomeLater">あとで</button>
+  </div>
+</div>
+<!-- 画面の色（黒／白）の初回設定 -->
+<div class="addhome" id="themeModal" hidden role="dialog" aria-modal="true" aria-label="画面の色をえらぶ">
+  <div class="ah-sheet">
+    <button class="ah-x" id="themeClose" aria-label="閉じる">×</button>
+    <div class="ah-title">画面の色を<br>選べるようになりました</div>
+    <div class="ah-sub">見やすい方をタップしてください。<br>その場で切り替わります。</div>
+    <div class="th-pick" id="themePick"></div>
+    <button class="ah-go" id="themeOk">この色で使う</button>
+    <div class="ah-note">あとから、マイページでいつでも変えられます。</div>
+    <button class="ah-later" id="themeNever">今後は表示しない</button>
   </div>
 </div>
 
@@ -2247,7 +2289,7 @@ const platLabel    = { vimeo:"Vimeo", youtube:"YouTube", drive:"動画", cloudfl
 // スプシに貼るURLがフル形式なら各動画から自動取得するので、これは「UIDだけ貼った時」の予備。
 const CF_SUB       = "640z7yea5jqzy33p";
 function cfBase(v){ const s = (v && v.sub) || CF_SUB; return s ? ("https://customer-" + s + ".cloudflarestream.com") : "https://iframe.videodelivery.net"; }
-const APP_VERSION  = "1.6.8";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
+const APP_VERSION  = "1.6.9";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
 
 /* ===== ランク（積み上げ式）：上位は下位の動画も視聴可 ===== */
 const RANK = { guest:0, free:1, plus:2, support:3 };
@@ -2548,6 +2590,8 @@ function renderAcctMenu(){
   const _ns = notifyState();
   const _ntog = _ns==="on" ? `<span class="acct-tog on">オン</span>` : (_ns==="off" ? `<span class="acct-tog off">オフ</span>` : `<span class="acct-tog na">—</span>`);
   html += `<button class="acct-item" data-act="notify"><span class="ai-ico">🔔</span>新着通知${_ntog}</button>`;
+  const _light = document.documentElement.getAttribute("data-theme") === "light";
+  html += `<button class="acct-item" data-act="theme"><span class="ai-ico">🎨</span>画面の色<span class="acct-tog on">${_light ? "白" : "黒"}</span></button>`;
   html += `<button class="acct-item" data-act="refresh"><span class="ai-ico">🔄</span>アプリを最新にする</button>`;
   html += `<button class="acct-item" data-act="site"><span class="ai-ico">🏠</span>L-MINEサイトへ戻る</button>`;
   html += `<div class="acct-div"></div>`;
@@ -2668,7 +2712,10 @@ function openMyPage(){
     +'<div class="mp-sec"><div class="mp-sech"><em>01</em><span>受講中のコンテンツ</span><i></i></div>'+courseHtml+'</div>'
     +'<div class="mp-sec"><div class="mp-sech"><em>02</em><span>特典・サービス</span><i></i></div>'+svcHtml+'</div>'
     +'<p class="mp-foot">ロック項目は、特別なご案内のときに自動で解放されます。</p>'
+    +'<div class="mp-sec"><div class="mp-sech"><em>03</em><span>画面の色</span><i></i></div><div class="th-pick th-pick-mp">'+themePickHtml()+'</div>'
+    +'<p class="mp-foot" style="margin-top:4px">タップすると、その場で切り替わります。</p></div>'
     +'</div>';
+  syncThemeUI();
   ov.hidden=false; ov.scrollTop=0;
 }
 // サイト側リンク（app/?p=mypage）から開けるように：ログイン確定後にマイページを開く
@@ -2790,7 +2837,7 @@ function initEntry(){
   if(isMember || isGuest){
     enterLibrary(false);   // 自動再開時も初期画面は「お知らせ」（動画演出なし）。メンテ確認はenterLibrary内で裏通信。
     if(SESSION && SESSION.tokenMode){ try{ showTokenBar(); }catch(_e){} }   // 診断メールから来た人は、自分の動画へ（loadCoursesで開く）
-    else openNews();
+    else { if(isMember) window._thPending = true; openNews(); }   // ログインしたままの人にも、色の初回設定を1度出す
   } else {
     // 未ログインの入口画面はHTML初期状態のまま既に表示済み。メンテ確認だけ裏で行い、オンの時だけ差し替える。
     checkMaintenance().then(function(){ if(MAINTENANCE_ON && !isAdmin()) showMaintenanceScreen(); });
@@ -3486,6 +3533,7 @@ async function applyTierAndEnter(email, closeFn){
   maybeAutoEnablePush();   // デフォルトでオン：初回ログイン時に自動で通知許可を促す（iOS除く／明示オフの人は尊重）
   openNews();              // ログイン後の初期画面は「お知らせ」（オープニング動画の下で開き、動画が終わると現れる）
   _ahPending = true;       // お知らせを閉じたら「ホーム画面に追加」を案内（未追加＆スヌーズ中でなければ）
+  window._thPending = true;   // その前に、画面の色（黒／白）の初回設定
   setTimeout(maybeShowMailResume, 2500);   // メール配信を止めている方に、再開のご案内（お知らせの表示と重ならないよう少し置く）
 }
 // 起動時・アプリ復帰時に会員情報を名簿と再照合し、権限が変わっていれば自動で反映（＝加入直後に再ログイン不要で解放）
@@ -3601,6 +3649,7 @@ document.getElementById("acctBody").addEventListener("click", (e) => {
   else if(act === "taskalarm") openTaskAlarm();
   else if(act === "quizapp") openQuizApp();
   else if(act === "nyatblow") openNyatBlow();
+  else if(act === "theme") setTheme(currentTheme() === "light" ? "dark" : "light");   // 画面の色（黒⇄白）。端末に覚える
   else if(act === "refresh") refreshApp();
   else if(act === "addhome") openAddHome(true);
   else if(act === "broadcast") openBroadcast();
@@ -4164,8 +4213,57 @@ async function loadCommunity(){
 let _ahPending = false;   // ログイン直後にお知らせを閉じたタイミングで「ホーム画面に追加」を案内
 function closeNews(){
   document.getElementById("newsModal").hidden = true;
-  if(_ahPending){ _ahPending = false; setTimeout(function(){ openAddHome(false); }, 350); }
+  const ah = _ahPending; _ahPending = false;
+  // 画面の色（黒／白）の初回設定。ログインしている人に、決めるか「今後は表示しない」を押すまで出す
+  if(window._thPending){
+    window._thPending = false;
+    if(SESSION && !SESSION.tokenMode && themeAskDue()){ setTimeout(function(){ openThemeAsk(ah); }, 350); return; }
+  }
+  if(ah) setTimeout(function(){ openAddHome(false); }, 350);
 }
+// ===== 画面の色（黒／白） =====
+const THEME_ASK_KEY = "lmine_theme_asked";   // "done"＝もう出さない／数字＝この時刻(ms)までは出さない
+function currentTheme(){ return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; }
+function themePickHtml(){
+  return '<button type="button" class="th-opt" data-theme-pick="dark"><span class="th-sw th-sw-dark"><i></i><b></b><b></b></span>黒<span class="th-now">（いまの色）</span></button>'
+       + '<button type="button" class="th-opt" data-theme-pick="light"><span class="th-sw th-sw-light"><i></i><b></b><b></b></span>白<span class="th-now">（いまの色）</span></button>';
+}
+function syncThemeUI(){
+  const now = currentTheme();
+  document.querySelectorAll("[data-theme-pick]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-theme-pick") === now); });
+}
+function setTheme(t){
+  t = (t === "light") ? "light" : "dark";
+  try{ localStorage.setItem("lmine_theme", t); }catch(_e){}
+  document.documentElement.setAttribute("data-theme", t);
+  const mt = document.querySelector('meta[name="theme-color"]'); if(mt) mt.setAttribute("content", t === "light" ? "#f6f3ec" : "#12141c");
+  try{ renderAcctMenu(); }catch(_e){}   // メニューの「白／黒」の表示を最新に
+  syncThemeUI();
+}
+function themeAskDue(){
+  try{ const v = localStorage.getItem(THEME_ASK_KEY); if(v === "done") return false; if(v && Date.now() < Number(v)) return false; }catch(_e){}
+  return true;
+}
+function openThemeAsk(thenAddHome){
+  const m = document.getElementById("themeModal"); if(!m) return;
+  document.getElementById("themePick").innerHTML = themePickHtml();
+  syncThemeUI();
+  m._thenAddHome = !!thenAddHome;
+  m.hidden = false;
+}
+function closeThemeAsk(done){
+  const m = document.getElementById("themeModal"); if(!m) return;
+  m.hidden = true;
+  try{ localStorage.setItem(THEME_ASK_KEY, done ? "done" : String(Date.now() + 7*24*60*60*1000)); }catch(_e){}   // ×で閉じた時は7日あけてもう一度
+  if(m._thenAddHome){ m._thenAddHome = false; setTimeout(function(){ openAddHome(false); }, 350); }
+}
+document.addEventListener("click", function(e){
+  const b = e.target.closest("[data-theme-pick]");
+  if(b) setTheme(b.getAttribute("data-theme-pick"));
+});
+document.getElementById("themeClose").addEventListener("click", function(){ closeThemeAsk(false); });
+document.getElementById("themeOk").addEventListener("click", function(){ closeThemeAsk(true); showToast("画面の色を設定しました。マイページでいつでも変えられます。"); });
+document.getElementById("themeNever").addEventListener("click", function(){ closeThemeAsk(true); });
 function showNewsForm(){ document.getElementById("newsForm").hidden = false; }
 function hideNewsForm(){ document.getElementById("newsForm").hidden = true; document.getElementById("nfMsg").textContent = ""; }
 const NEWS_PAGE_SIZE = 10;   // 「以前のお知らせ」は10件ずつページ切り替え

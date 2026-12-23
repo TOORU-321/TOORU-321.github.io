@@ -1,0 +1,3 @@
+/* 色えらびのボタン：選んでいない方は控えめに、選んだ方ははっきり */
+html[data-theme="light"] .th-opt{border-color:rgba(120,95,40,.16)}
+html[data-theme="light"] .th-opt.on{border-color:#a8822f;box-shadow:0 0 0 3px rgba(168,130,47,.16)}
