@@ -104,6 +104,8 @@ h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:2px
 .btn{display:inline-block;width:min(100%,380px);margin-top:20px;padding:17px 14px 16px;border-radius:999px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);font-weight:800;font-size:18px;letter-spacing:.08em;text-decoration:none;text-align:center;position:relative;overflow:hidden;box-shadow:0 14px 40px rgba(227,195,129,.28),0 2px 0 rgba(255,255,255,.35) inset;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 20px 50px rgba(227,195,129,.38),0 2px 0 rgba(255,255,255,.35) inset}
 .btn:active{transform:translateY(0) scale(.985)}
+.btn.owari{background:var(--panel2);color:var(--soft);box-shadow:none;border:1px solid var(--line);pointer-events:none;cursor:default}
+.btn.owari::after{display:none}
 .btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-18deg);animation:hikari 4.2s 2.8s ease-in-out infinite}
 .btn i{display:inline-block;font-style:normal;margin-left:.5em;transition:transform .25s}
 .btn:hover i{transform:translateX(4px)}
@@ -370,18 +372,22 @@ footer a{color:var(--soft);margin:0 8px}
   addEventListener('scroll', onS, {passive:true}); addEventListener('resize', onS);
 
   /* 残りの日数（日本時間）。メールの「あと◯日」と同じ数え方＝26 − 今日の日付。
-     予約は開始の24時間前までなので、12/25 の 21:00 を過ぎたら「年内の受付は終わりました」に切り替える */
+     予約は開始の24時間前までなので、12/25 の 21:00 を過ぎたら「第1弾は終了しました」に切り替えて、ボタンも押せなくする */
   (function(){
     var END = Date.UTC(2026, 11, 25, 12, 0);                 /* 12/25 21:00（日本時間） */
-    var now = Date.now(), j = new Date(now + 9 * 3600e3);    /* UTCの読み方で、日本の日付を取る */
+    var now = Date.now();
+    if (/^(localhost|127\.)/.test(location.hostname) && /[?&]owari=1/.test(location.search)) now = END;   /* 手元で終了後の見た目を確かめる用 */
+    var j = new Date(now + 9 * 3600e3);    /* UTCの読み方で、日本の日付を取る */
     var hi = $('hi'), p = $('nokori-p'), box = $('nokori');
     function owari(){
       box.classList.add('owari');
-      p.innerHTML = '<b>年内の受付は、終わりました</b>来年の空き枠は、予約ページでご確認ください。';
-      $('shime-note').textContent = '年内の受付は終わりました。来年の空き枠は、予約ページでご確認ください。';
-      $('st-small').textContent = '無料・2時間・Zoom';
-      document.querySelectorAll('.chips span')[3].textContent = '来年の枠も受付中';
+      p.innerHTML = '<b>第1弾は、終了しました</b>次回の開催が決まりましたら、<br>あらためてお知らせします。';
+      $('shime-note').textContent = '第1弾は終了しました。次回の開催が決まりましたら、あらためてお知らせします。';
+      document.querySelectorAll('.chips span')[3].textContent = '第1弾は終了しました';
       document.querySelector('.to').textContent = '頭の中の大そうじ';
+      /* ボタンは押せなくする（企画が終わったあとに、予約ページへ送らない） */
+      document.querySelectorAll('a.uke').forEach(function(a){ a.removeAttribute('href'); a.classList.add('owari'); a.innerHTML = '第1弾の受付は終了しました'; });
+      $('sticky').style.display = 'none';
     }
     if (now >= END || j.getUTCFullYear() > 2026){ owari(); return; }
     if (j.getUTCFullYear() < 2026 || j.getUTCMonth() !== 11){ box.classList.add('owari'); return; }
