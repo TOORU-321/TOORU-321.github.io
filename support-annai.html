@@ -18,13 +18,15 @@
 -->
 <meta name="robots" content="noindex,nofollow">
 <title>継続サポートのご案内</title>
-<meta name="description" content="個別相談でお話しした方へお送りしている、継続サポートのご案内です。">
+<meta name="description" content="継続サポートのご案内です。">
 <link rel="icon" href="/lab-mark-256.png" sizes="any">
 <!-- LINE（プロライン）から来た人：uid と友だち名を受け取って、この端末に控える。URLからはすぐ消す（アクセス解析に名前を渡さないため、計測タグより前に置く）。予約のときに一緒に送る -->
 <script>
 (function(){
   try{
     var q = new URLSearchParams(location.search);
+    /* ?v=b ＝ 個別相談を受けていない方へ送る版（文言だけ切りかえる。料金・流れは同じ）2026-12-27 */
+    if (q.get('v') === 'b') document.documentElement.classList.add('vb');
     var uid = (q.get('uid') || '').trim(), nm = (q.get('name') || '').trim();
     if (!q.has('uid') && !q.has('name')) return;
     if (/^[A-Za-z0-9_-]{6,64}$/.test(uid)) {
@@ -99,12 +101,12 @@ h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:2px
 .a1{animation-delay:.05s}.a3{animation-delay:1.3s}.a4{animation-delay:1.65s}.a5{animation-delay:2s}.a6{animation-delay:2.6s}
 @keyframes agaru{to{transform:none}}
 @keyframes deru{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0 0}
-.chips span{font-size:13px;letter-spacing:.06em;color:var(--ink);border:1px solid var(--line);background:rgba(19,23,34,.72);border-radius:999px;padding:3px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.chips b{color:var(--gold);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 0}
+.chips span{font-size:clamp(15px,4.2vw,17px);font-weight:700;letter-spacing:.06em;color:var(--ink);border:1px solid rgba(227,195,129,.6);background:rgba(36,28,10,.72);border-radius:999px;padding:7px 20px 6px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.chips b{color:var(--gold);font-weight:700;font-size:1.14em}
 .uketsuke{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0 0}
-.uketsuke span{font-size:13.5px;border:1px solid rgba(227,195,129,.42);border-radius:999px;padding:4px 16px 3px;color:var(--ink);background:rgba(227,195,129,.06)}
-.uketsuke b{color:var(--gold);font-weight:700}
+.uketsuke span{font-size:clamp(15px,4.2vw,17px);font-weight:700;border:1px solid rgba(227,195,129,.7);border-radius:999px;padding:7px 20px 6px;color:var(--ink);background:rgba(227,195,129,.1)}
+.uketsuke b{color:var(--gold);font-weight:700;font-size:1.14em}
 .btn.owari{background:var(--panel2);color:var(--soft);box-shadow:none;border:1px solid var(--line);pointer-events:none}
 .btn.owari::after{display:none}
 .tegami{max-width:30em;margin:0 auto;font-size:14.5px;line-height:2;color:#cfcabd;text-shadow:0 1px 10px #000}
@@ -131,6 +133,17 @@ h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:2px
 .kotae{font-family:var(--min);font-size:clamp(19px,5.2vw,24px);line-height:1.8;margin:34px 0 0;text-align:center}
 .kotae em{font-style:normal;color:var(--gold)}
 
+/* ---------- サポートした方の結果（2026-12-27 追加・とーるさんの原文をもとに） ---------- */
+ul.kekka{list-style:none;margin:0 0 34px;padding:0;display:grid;gap:10px}
+ul.kekka li{background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--gold2);border-radius:4px 14px 14px 4px;padding:13px 16px 12px}
+ul.kekka li span{display:block;font-size:13px;color:var(--soft);line-height:1.7}
+ul.kekka li b{display:block;font-family:var(--min);font-size:clamp(17px,4.7vw,21px);font-weight:700;line-height:1.6;color:var(--ink)}
+ul.kekka li b em{font-style:normal;color:var(--gold)}
+.kekka-n{text-align:center}
+.kekka-n p{margin:0 0 18px;color:#d5d1c6}
+.kekka-n .ooki{font-family:var(--min);font-size:clamp(19px,5.2vw,24px);line-height:1.8;color:var(--ink);margin:26px 0 18px}
+.kekka-n .ooki em{font-style:normal;color:var(--gold)}
+
 /* ---------- 内容と料金 ---------- */
 .annai{background:linear-gradient(180deg,#171b28,#11141e);border:1px solid var(--line);border-radius:20px;padding:30px 22px 26px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 70px rgba(227,195,129,.06)}
 .e-zoom{display:block;width:calc(100% + 24px);max-width:none;height:auto;margin:-18px -12px 6px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 72% 74% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 74% at 50% 50%,#000 62%,transparent 100%)}
@@ -139,6 +152,11 @@ h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:2px
 .nedan b{display:block;font-family:var(--min);font-size:clamp(38px,11vw,52px);font-weight:700;color:var(--gold);line-height:1.35;font-variant-numeric:tabular-nums}
 .nedan b small{font-size:.36em;margin-left:4px;color:var(--ink);font-family:var(--go);font-weight:500}
 .nedan p{margin:2px 0 0;font-size:13.5px;color:#cfcabd}
+.ikkatsu{margin:8px auto 12px;padding-top:12px;border-top:1px dashed var(--line);max-width:300px;font-size:14px;color:var(--ink);line-height:1.7}
+.ikkatsu strong{font-family:var(--min);font-size:clamp(23px,6.4vw,29px);font-weight:700;color:var(--gold);margin:0 2px 0 6px;font-variant-numeric:tabular-nums}
+.ikkatsu i{display:block;font-style:normal;font-size:12.5px;color:var(--soft)}
+.kurabe{text-align:center;font-size:14px;line-height:1.9;color:#cfcabd;margin:0 0 20px}
+.kurabe b{color:var(--gold);font-weight:700}
 ul.naka{list-style:none;margin:0;padding:0}
 ul.naka li{display:flex;gap:12px;align-items:flex-start;padding:13px 2px;border-bottom:1px solid var(--line);font-size:15.5px}
 ul.naka svg{flex:0 0 22px;margin-top:5px}
@@ -174,6 +192,8 @@ ul.naka .chk{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;st
 
 /* ---------- よくあるご質問 ---------- */
 .faq details{border-bottom:1px solid var(--line);padding:16px 2px}
+/* 文言の出し分け：v-a＝個別相談を受けた方（ふつう）／v-b＝受けていない方（URLに ?v=b） */
+.v-b{display:none}html.vb .v-a{display:none}html.vb span.v-b{display:inline}html.vb details.v-b{display:block}
 .faq summary{cursor:pointer;font-family:var(--min);font-size:clamp(16px,4.4vw,18px);font-weight:700;line-height:1.7;list-style:none;display:flex;gap:12px;align-items:baseline}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::before{content:"Q";flex:0 0 auto;color:var(--gold);font-family:var(--min)}
@@ -222,10 +242,10 @@ footer a{color:var(--soft);margin:0 8px}
 <header class="hero">
   <div class="hero-bg" aria-hidden="true"><i class="toshi">2027</i><i class="akari"></i><canvas id="tsubu"></canvas><i class="veil"></i><i class="sen"></i></div>
   <div class="wrap hero-in">
-    <span class="to a a1">個別相談でお話しした方へ</span>
+    <span class="to a a1"><span class="v-a">個別相談でお話しした方へ</span><span class="v-b">僕からお声がけした方へ</span></span>
     <h1><span class="ln"><span>ここから先を、</span></span><span class="ln"><span><em>一緒に</em>進めたい方へ。</span></span></h1>
     <p class="lead a a3">継続サポートのご案内</p>
-    <p class="tegami a a4">先日は、ありがとうございました。<br>当日は「個別相談」だったので、<br>あえてお話ししなかった、僕のサポートの中身です。</p>
+    <p class="tegami a a4"><span class="v-a">先日は、ありがとうございました。<br>当日は「個別相談」だったので、<br>あえてお話ししなかった、僕のサポートの中身です。</span><span class="v-b">いつも、ありがとうございます。<br>ふだんは表でお話ししていない、<br>僕のサポートの中身です。</span></p>
     <div class="chips a a5"><span>受付は <b>1月3日（日）</b>まで</span><span>人数に限りがあります</span></div>
   </div>
   <a class="sita a a6" href="#koe-sec" aria-label="下へ進む"><i></i></a>
@@ -253,6 +273,28 @@ footer a{color:var(--soft);margin:0 8px}
   </div>
 </section>
 
+<section id="kekka">
+  <div class="wrap">
+    <h2 class="fade">2026年、<br>僕ではなく<em>サポートした方</em>に<br>起きたこと</h2>
+    <ul class="kekka">
+      <li class="fade"><span>電子書籍を作成</span><b>ベストセラー<em>1位</em>を獲得</b></li>
+      <li class="fade" style="--d:.08s"><span>初めての動画販売で</span><b>売上<em>40万円</em></b></li>
+      <li class="fade" style="--d:.16s"><span>2年間、売上がなかった方が</span><b><em>初月</em>で初収益。<br>そこから毎月、集客して成約</b></li>
+      <li class="fade" style="--d:.08s"><span>個別相談を一度も開いたことがなかった方が</span><b>アドバイス後、<em>すぐに</em>予約が入る</b></li>
+      <li class="fade" style="--d:.16s"><span>実店舗をオープン</span><b><em>2号店</em>もオープン<br>（会員<em>300名</em>を達成）</b></li>
+      <li class="fade" style="--d:.08s"><span>LINE構築をはじめて</span><b><em>3か月</em>で顧客2件を獲得</b></li>
+      <li class="fade" style="--d:.16s"><span>年間売上</span><b><em>5,000万円</em>を達成</b></li>
+    </ul>
+    <div class="kekka-n">
+      <p class="fade">もちろん、なかなか<br>うまくいかなかった方もいます。<br>全員が全員、ではありません。</p>
+      <p class="ooki fade">それでも、サポートしている方の<br><em>8〜9割</em>に、大きな切り替わりが<br>起きています。</p>
+      <p class="fade">オンラインもオフラインも、<br>ジャンルもさまざま。<br>それぞれの場所で、結果が出ました。</p>
+      <p class="fade">僕自身も、まだまだこれからです。<br>あなたも同じように、<br>一緒に頑張っていきませんか。</p>
+      <p class="fine fade">※ それぞれの方の結果です。<br>同じ成果をお約束するものではありません。</p>
+    </div>
+  </div>
+</section>
+
 <section id="annai">
   <div class="wrap fade">
     <div class="annai">
@@ -261,8 +303,10 @@ footer a{color:var(--soft);margin:0 8px}
       <div class="nedan">
         <span>継続サポート（月額の伴走）</span>
         <b>27,500<small>円／月（税込）</small></b>
+        <div class="ikkatsu">年間一括なら<strong>280,500</strong>円（税込）<i>月あたり 23,375円（年間で 49,500円おトク）</i></div>
         <p>無理なく、でも一人で<br>悩まないための伴走。</p>
       </div>
+      <p class="kurabe">SNSやインスタの<br>ビジネス講座・コンサルは、<br>数十万円〜100万円を超えるものも<br>めずらしくありません。<br><b>個別Zoom月2回＋チャットの伴走</b>を、<br>続けやすい価格にしています。</p>
       <ul class="naka">
         <li><svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#3a3f4f"/><path class="chk" d="M7.5 13.5l3.8 3.8 7.4-8"/></svg>個別Zoom：月2回</li>
         <li><svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#3a3f4f"/><path class="chk" d="M7.5 13.5l3.8 3.8 7.4-8"/></svg>チャットサポート</li>
@@ -271,7 +315,7 @@ footer a{color:var(--soft);margin:0 8px}
         <li><svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#3a3f4f"/><path class="chk" d="M7.5 13.5l3.8 3.8 7.4-8"/></svg>販売導線の設計相談</li>
         <li><svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#3a3f4f"/><path class="chk" d="M7.5 13.5l3.8 3.8 7.4-8"/></svg>LP・LINE等の添削</li>
       </ul>
-      <p class="fine">最低利用期間なし（1か月ごとの自動更新）。年間一括：280,500円（税込）</p>
+      <p class="fine">最低利用期間なし（1か月ごとの自動更新）。</p>
       <div class="uketsuke"><span>受付は <b>1月3日（日）</b>まで</span><span>人数に限りがあります</span></div>
       <a class="btn uke" id="cta1" href="https://columns.l-mine.com/soudan/?t=support">空き状況を確認する<i>→</i></a>
       <p class="note c">予約ページで、参加審査（Zoom面談）の日時を選べます。<br>Zoomの日程は、<b>1月4日（月）以降</b>からお選びいただけます。<br>面談の時点で、契約や決済は発生しません。</p>
@@ -294,7 +338,7 @@ footer a{color:var(--soft);margin:0 8px}
   <div class="wrap fade">
     <div class="kagiri">
       <p class="ooki">このサポートは、SNSなどで<br><em>公に募集していません</em>。</p>
-      <p>個別相談でお話しした方のうち、<br>僕からお声がけした方にだけ、<br>ご案内しています。</p>
+      <p><span class="v-a">個別相談でお話しした方のうち、<br>僕からお声がけした方にだけ、<br>ご案内しています。</span><span class="v-b">これまでのやりとりの中で、<br>僕からお声がけしたいと思った方にだけ、<br>ご案内しています。</span></p>
       <p>個別で伴走するため、<br>受け入れられる人数には限りがあります。</p>
       <p class="shime-b" data-kigen>今回の受付は、<br>1月3日（日）までです。</p>
     </div>
@@ -323,8 +367,9 @@ footer a{color:var(--soft);margin:0 8px}
   <div class="wrap">
     <h2 class="fade">よくあるご質問</h2>
     <div class="fade">
-      <details><summary>一人で進めてもいいですか？</summary><p>もちろん大丈夫です。このページは「一緒に進めたい」と思った方へのご案内です。個別相談で整理したことを、ご自分のペースで進めていただければ十分です。</p></details>
-      <details><summary>先日の個別相談と、今回の面談は何が違いますか？</summary><p>先日は、事業についてのご相談でした。今回は、僕と一緒に進めるかどうか・サポートの中身についてお話しする時間です。</p></details>
+      <details><summary>一人で進めてもいいですか？</summary><p>もちろん大丈夫です。このページは「一緒に進めたい」と思った方へのご案内です。<span class="v-a">個別相談で整理したことを、</span><span class="v-b">いま取り組んでいることを、</span>ご自分のペースで進めていただければ十分です。</p></details>
+      <details class="v-b"><summary>面談では、何を話しますか？</summary><p>僕と一緒に進めるかどうか・サポートの中身についてお話しする時間です。事業のご相談そのものを進める場ではありません。</p></details>
+      <details class="v-a"><summary>先日の個別相談と、今回の面談は何が違いますか？</summary><p>先日は、事業についてのご相談でした。今回は、僕と一緒に進めるかどうか・サポートの中身についてお話しする時間です。</p></details>
       <details><summary>面談をしたら、その場で契約させられませんか？</summary><p>ありません。面談は、サポートできるか・今のタイミングに合っているかを、お互いに確認する時間です。その場で契約や決済は発生しません。</p></details>
       <details><summary>オプションなしでも大丈夫ですか？</summary><p>大丈夫です。オプションありきではありません。必要な施策だけ、必要なタイミングで検討します。</p></details>
       <details><summary>借入や分割をしてでも参加した方がいいですか？</summary><p>おすすめしません。生活を圧迫してまで参加するサービスではありません。今の状況に無理のない範囲でご検討ください。</p></details>
@@ -363,7 +408,7 @@ footer a{color:var(--soft);margin:0 8px}
     <h2>一人で進められそうなら、<br><em>それがいちばん</em>です</h2>
     <p>このページは、読むだけでも大丈夫です。<br>もし「誰かと進めたい」と感じたら、<br>そのときは、お話ししましょう。</p>
     <a class="btn uke" href="https://columns.l-mine.com/soudan/?t=support">空き状況を確認する<i>→</i></a>
-    <p class="note"><span data-kigen>受付は、1月3日（日）まで。人数に限りがあります。</span><br>Zoomの日程は、1月4日（月）以降からお選びいただけます。<br>今度は事業の相談ではなく、サポートの中身についてお話しする時間です。<br>面談の時点で、契約や決済は発生しません。</p>
+    <p class="note"><span data-kigen>受付は、1月3日（日）まで。人数に限りがあります。</span><br>Zoomの日程は、1月4日（月）以降からお選びいただけます。<br><span class="v-a">今度は事業の相談ではなく、</span>サポートの中身についてお話しする時間です。<br>面談の時点で、契約や決済は発生しません。</p>
   </div>
 </section>
 </main>
