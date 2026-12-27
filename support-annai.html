@@ -107,6 +107,11 @@ h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:2px
 .uketsuke{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0 0}
 .uketsuke span{font-size:clamp(15px,4.2vw,17px);font-weight:700;border:1px solid rgba(227,195,129,.7);border-radius:999px;padding:7px 20px 6px;color:var(--ink);background:rgba(227,195,129,.1)}
 .uketsuke b{color:var(--gold);font-weight:700;font-size:1.14em}
+/* いま入っている予約の件数（本当の数だけ。増えたら2か所の数字を直す・0件なら行ごと消す）2026-12-27 とーる「1件実際にあります」 */
+.yoyaku{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 0;font-size:15px;font-weight:700;color:var(--ink);line-height:1.6}
+.yoyaku b{font-family:var(--min);font-size:1.55em;color:var(--gold);margin:0 3px;line-height:1}
+.yoyaku i{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--gold);animation:tomoru 1.8s ease-out infinite}
+@keyframes tomoru{from{box-shadow:0 0 0 0 rgba(227,195,129,.6)}to{box-shadow:0 0 0 12px rgba(227,195,129,0)}}
 .btn.owari{background:var(--panel2);color:var(--soft);box-shadow:none;border:1px solid var(--line);pointer-events:none}
 .btn.owari::after{display:none}
 .tegami{max-width:30em;margin:0 auto;font-size:14.5px;line-height:2;color:#cfcabd;text-shadow:0 1px 10px #000}
@@ -317,6 +322,7 @@ footer a{color:var(--soft);margin:0 8px}
       </ul>
       <p class="fine">最低利用期間なし（1か月ごとの自動更新）。</p>
       <div class="uketsuke"><span>受付は <b>1月3日（日）</b>まで</span><span>人数に限りがあります</span></div>
+      <p class="yoyaku"><i></i><span>現在、<b>1</b>件のご予約をいただいています</span></p>
       <a class="btn uke" id="cta1" href="https://columns.l-mine.com/soudan/?t=support">空き状況を確認する<i>→</i></a>
       <p class="note c">予約ページで、参加審査（Zoom面談）の日時を選べます。<br>Zoomの日程は、<b>1月4日（月）以降</b>からお選びいただけます。<br>面談の時点で、契約や決済は発生しません。</p>
     </div>
@@ -407,6 +413,7 @@ footer a{color:var(--soft);margin:0 8px}
     <img class="e-asa" src="soudan/img/asa.webp" width="1200" height="800" alt="朝日に向かって伸びをする女性のイラスト" loading="lazy">
     <h2>一人で進められそうなら、<br><em>それがいちばん</em>です</h2>
     <p>このページは、読むだけでも大丈夫です。<br>もし「誰かと進めたい」と感じたら、<br>そのときは、お話ししましょう。</p>
+    <p class="yoyaku"><i></i><span>現在、<b>1</b>件のご予約をいただいています</span></p>
     <a class="btn uke" href="https://columns.l-mine.com/soudan/?t=support">空き状況を確認する<i>→</i></a>
     <p class="note"><span data-kigen>受付は、1月3日（日）まで。人数に限りがあります。</span><br>Zoomの日程は、1月4日（月）以降からお選びいただけます。<br><span class="v-a">今度は事業の相談ではなく、</span>サポートの中身についてお話しする時間です。<br>面談の時点で、契約や決済は発生しません。</p>
   </div>
@@ -475,6 +482,7 @@ footer a{color:var(--soft);margin:0 8px}
   if (Date.now() > Date.parse('2027-01-03T23:59:59+09:00')){
     document.querySelectorAll('a.uke').forEach(function(a){ a.removeAttribute('href'); a.classList.add('owari'); a.innerHTML = '今回の受付は終了しました'; });
     document.querySelectorAll('.chips,.uketsuke').forEach(function(el){ el.innerHTML = '<span>今回の受付は終了しました</span>'; });
+    document.querySelectorAll('.yoyaku').forEach(function(el){ el.remove(); });
     document.querySelectorAll('[data-kigen]').forEach(function(el){ el.textContent = '今回の受付は、終了しました。'; });
     $('sticky').style.display = 'none';
   }
