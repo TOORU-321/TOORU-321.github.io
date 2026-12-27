@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 年末年始キャンペーンで買った直後のページ。①「アプリを更新する」（視聴権の反映）②エルラボ＋（月額メンバー）のご案内。
+     buy.html が next= でここへ送る（?c=講座のキー &email= &sid=決済の番号）。月額の金額・更新・解約の表示と決済は、エルラボ＋の案内ページ（elabo-plus-join）に任せる -->
+<meta name="robots" content="noindex">
+<title>ご購入ありがとうございます｜エルラボ＋</title>
+<link rel="icon" href="/lab-mark-256.png" sizes="any">
+<!-- メールと決済の番号は、この端末に控えてURLからすぐ消す（アクセス解析に渡さないため、計測タグより前に置く） -->
+<script>
+var TH = { email:'', sid:'', c:'' };
+(function(){
+  try{
+    var q = new URLSearchParams(location.search);
+    var em = (q.get('email') || '').trim().toLowerCase(), sid = (q.get('sid') || '').trim(), c = (q.get('c') || '').trim();
+    if (/^[^\s@<>"'&]+@[^\s@<>"'&]+\.[^\s@<>"'&]+$/.test(em)) TH.email = em;
+    if (/^[A-Za-z0-9_]{10,200}$/.test(sid)) TH.sid = sid;
+    if (/^[a-z\-]{3,40}$/.test(c)) TH.c = c;
+    try{
+      if (TH.email) sessionStorage.setItem('camp_email', TH.email); else TH.email = sessionStorage.getItem('camp_email') || '';
+      if (TH.sid) sessionStorage.setItem('camp_sid', TH.sid); else TH.sid = sessionStorage.getItem('camp_sid') || '';
+    }catch(_){}
+    if (q.has('email') || q.has('sid')){ q.delete('email'); q.delete('sid'); var rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); }
+  }catch(_){}
+})();
+</script>
+<!-- Google tag (gtag.js)：ほかのLPと同じ。本番ドメインだけ数える -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TLV00VTDZL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  if (/(^|\.)l-mine\.com$/.test(location.hostname)) gtag('config', 'G-TLV00VTDZL');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#0b0d12; --panel:#131722; --panel2:#191e2b; --line:#2a2f3d;
+  --ink:#f0ede6; --soft:#a9adba; --gold:#e3c381; --gold2:#c9a961; --deep:#241a06;
+  --min:"Shippori Mincho B1","Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  --go:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--go);line-height:1.95;font-size:16px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;left:50%;top:-30vh;width:140vmax;height:70vh;transform:translateX(-50%);background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(227,195,129,.16),transparent 70%);pointer-events:none;z-index:-1}
+a{color:var(--gold)}
+.wrap{max-width:620px;margin:0 auto;padding:0 22px}
+p{margin:0 0 14px}
+.small{font-size:13px;color:var(--soft)}
+.c{text-align:center}
+[hidden]{display:none !important}
+h1{font-family:var(--min);font-weight:700;font-size:clamp(26px,7.2vw,36px);line-height:1.6;letter-spacing:.05em;margin:0 0 10px}
+h2{font-family:var(--min);font-weight:700;font-size:clamp(22px,6vw,29px);line-height:1.65;letter-spacing:.04em;margin:0 0 18px}
+h2 em{font-style:normal;color:var(--gold)}
+.a{opacity:0;animation:deru .9s ease forwards}
+.a2{animation-delay:.5s}.a3{animation-delay:.8s}.a4{animation-delay:1.1s}
+@keyframes deru{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.fade{opacity:0;transform:translateY(18px);transition:opacity 1s ease var(--d,0s),transform 1s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.fade.on{opacity:1;transform:none}
+
+/* ---------- ありがとう ---------- */
+.rei{text-align:center;padding:64px 0 34px}
+.maru{width:74px;height:74px;margin:0 auto 20px;display:block}
+.maru circle{fill:none;stroke:var(--gold);stroke-width:1.6;stroke-dasharray:214;stroke-dashoffset:214;animation:kaku 1s .1s ease-out forwards}
+.maru path{fill:none;stroke:var(--gold);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:kaku .5s .9s ease-out forwards}
+@keyframes kaku{to{stroke-dashoffset:0}}
+.katta{color:var(--gold);font-family:var(--min);font-size:clamp(15px,4.2vw,18px);margin:0}
+
+/* ---------- アプリを更新する ---------- */
+.hako{background:linear-gradient(180deg,#171b28,#11141e);border:1px solid var(--line);border-radius:20px;padding:26px 22px 22px;box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center}
+.jun{display:inline-block;font-size:12px;letter-spacing:.16em;color:var(--gold);border:1px solid rgba(227,195,129,.42);border-radius:999px;padding:2px 12px 1px;background:rgba(227,195,129,.06);margin-bottom:12px}
+.btn{display:inline-block;width:min(100%,360px);margin-top:8px;padding:16px 14px 15px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--deep);font-family:var(--go);font-weight:800;font-size:17px;letter-spacing:.08em;text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 14px 40px rgba(227,195,129,.26),0 2px 0 rgba(255,255,255,.35) inset;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.btn.usui{background:transparent;color:var(--gold);border:1px solid rgba(227,195,129,.5);box-shadow:none}
+.msg{font-size:14px;color:#d6d2c7;margin:16px 0 0}
+.msg b{color:var(--gold)}
+input[type=email]{width:100%;max-width:320px;padding:11px 14px;border:1px solid rgba(227,195,129,.3);border-radius:10px;font-size:14px;margin:8px 0 4px;background:#1c1a15;color:#e9e4d8}
+
+/* ---------- エルラボ＋のご案内 ---------- */
+.tsugi{padding:56px 0 20px}
+.sen{display:flex;align-items:center;gap:14px;margin:0 0 30px;color:var(--soft);font-size:13px;letter-spacing:.14em}
+.sen::before,.sen::after{content:"";flex:1;height:1px;background:var(--line)}
+.tegami{font-family:var(--min);font-size:clamp(16px,4.4vw,18px);line-height:2.1}
+ul.eru{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+ul.eru li{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px}
+ul.eru i{flex:0 0 auto;font-style:normal;font-family:var(--min);color:var(--gold);font-size:14px;padding-top:3px}
+ul.eru b{display:block;font-family:var(--min);font-size:clamp(16px,4.4vw,19px);font-weight:700}
+ul.eru span{font-size:13.5px;color:#c4c1b8}
+.ryokin{margin:24px 0 0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px;text-align:center}
+.ryokin b{font-family:var(--min);font-size:clamp(24px,6.6vw,30px);color:var(--gold);font-weight:700}
+.ryokin b small{font-size:.5em;margin-left:4px}
+.ryokin p{font-size:13px;color:var(--soft);margin:4px 0 0}
+.tsugi .btn{display:block;margin:22px auto 0}
+.douga{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 18px 44px rgba(0,0,0,.5);margin:6px 0 0}
+.douga iframe,.douga video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.matsu{font-size:13.5px;color:var(--soft);text-align:center;margin:0 0 6px;line-height:1.9}
+.douga-n{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 22px;line-height:1.8}
+ul.mayoi{list-style:none;margin:6px 0 20px;padding:0;display:grid;gap:8px}
+ul.mayoi li{font-family:var(--min);font-size:clamp(16px,4.4vw,18px);background:var(--panel);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 16px;width:fit-content}
+ul.mayoi li:nth-child(2){margin-left:22px}
+ul.mayoi li:nth-child(3){margin-left:44px}
+.plans{display:grid;gap:14px;margin-top:24px}
+.plan{background:linear-gradient(180deg,#171b28,#11141e);border:1px solid var(--line);border-radius:18px;padding:22px 20px 16px}
+.plan .jun{margin-bottom:8px}
+.plan-c{font-size:14px;color:#d6d2c7;margin:0 0 6px}
+.plan b{display:block;font-family:var(--min);font-size:clamp(28px,8vw,36px);color:var(--gold);font-weight:700;line-height:1.4}
+.plan b small{font-size:.42em;margin-left:4px}
+.plan ul{list-style:none;margin:10px 0 0;padding:0}
+.plan li{position:relative;padding:5px 0 5px 20px;font-size:14.5px;line-height:1.7;border-top:1px solid var(--line)}
+.plan li::before{content:"";position:absolute;left:3px;top:.95em;width:7px;height:7px;border-radius:50%;border:1px solid var(--gold)}
+.ato{display:block;text-align:center;margin:18px 0 0;font-size:14px;color:var(--soft)}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:26px 0 60px;font-size:12px;color:var(--soft);text-align:center}
+footer a{color:var(--soft);margin:0 8px}
+@media (prefers-reduced-motion:reduce){
+  .a,.fade{animation:none;opacity:1;transform:none;transition:none}
+  .maru circle,.maru path{animation:none;stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+
+<header class="rei">
+  <div class="wrap">
+    <svg class="maru" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="34"/><path d="M23 38.5l9.5 9.5L52 27"/></svg>
+    <h1 class="a a2">ご購入、<br>ありがとうございます</h1>
+    <p class="katta a a3" id="katta"></p>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap a a4">
+    <div class="hako" id="sync-box">
+      <span class="jun">さいごに、ひとつだけ</span>
+      <p style="margin-bottom:6px">下のボタンを押すと、<br>アプリで講座が見られるようになります。</p>
+      <button type="button" class="btn" id="syncBtn">アプリを更新する →</button>
+      <p class="small" style="margin:12px 0 0">反映まで、少しお時間がかかる場合があります。</p>
+      <div id="syncOk" hidden>
+        <p class="msg"><b>反映できました。</b><br>さっそく、アプリで見てみてください。</p>
+        <a class="btn" href="https://columns.l-mine.com/app/">アプリを開く</a>
+      </div>
+      <div id="syncNg" hidden>
+        <p class="msg">まだ反映できていないようです。<br>少し時間をおいて、もう一度お試しください。<br>それでも見られない時は、下からご連絡ください。</p>
+        <input type="email" id="inqEmail" placeholder="ご登録のメールアドレス" autocomplete="email"><br>
+        <button type="button" class="btn usui" id="contactBtn">お問い合わせ</button>
+        <p class="msg" id="inquiryOk" hidden><b>お問い合わせを送信しました。</b><br>とーるより、折り返しご連絡します。</p>
+      </div>
+    </div>
+    <div class="hako" id="nosid-box" hidden>
+      <p style="margin-bottom:6px">講座は、アプリで見られます。</p>
+      <a class="btn" href="https://columns.l-mine.com/app/">アプリを開く</a>
+    </div>
+  </div>
+</section>
+
+<!-- エルラボ＋（月額メンバー）のご案内。すでにメンバーの方・VIPの方には出さない -->
+<section class="tsugi" id="plus" hidden>
+  <div class="wrap">
+    <p class="sen fade">講座を見たあとの、お話です</p>
+    <h2 class="fade">「自分の場合は、<br>どうすれば？」と<em>なったら</em></h2>
+    <div class="douga fade"><iframe id="plusVsl" data-src="https://customer-640z7yea5jqzy33p.cloudflarestream.com/7476d4e6d93b0a217ea332272d29ecc8/iframe?poster=https%3A%2F%2Fcolumns.l-mine.com%2Fassets%2Fvideos%2Felabo-member-vsl-v3.jpg" title="エルラボ＋ シークレットメンバーのご案内（約3分）" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;" allowfullscreen></iframe></div>
+    <p class="douga-n fade">3分ほどの動画です。音声つきでご覧ください。</p>
+    <p class="matsu" id="plusWait">動画を見進めると、この下にご案内が表示されます。</p>
+    <div id="plusOffer" hidden>
+    <div class="tegami fade">
+      <p>講座は、ひとりで見るものです。</p>
+      <p>見ているうちに、「うちの商品だと、どうなるんだろう」が、きっと出てきます。</p>
+      <p>その続きを、毎月いっしょに考える場所が、エルラボ＋です。</p>
+    </div>
+    <ul class="eru">
+      <li class="fade"><i>01</i><div><b>講義アーカイブが見放題</b><span>行動経済学のレンズで学ぶ講義が、増え続けます。好きな時に、何度でも。</span></div></li>
+      <li class="fade" style="--d:.12s"><i>02</i><div><b>月イチの収録・公開ライブに参加</b><span>毎月 第4水曜 21:30〜（30分程度）。参加できない回は、アーカイブで見られます。</span></div></li>
+      <li class="fade" style="--d:.24s"><i>03</i><div><b>メンバー限定のお知らせ・先行案内</b><span>ここだけのお知らせや、限定の案内をお届けします。</span></div></li>
+    </ul>
+    <div class="ryokin fade">
+      <b>月額 3,300<small>円（税込）</small></b>
+      <p>毎月の自動更新です。いつでも、ご自身で解約できます。</p>
+    </div>
+    <a class="btn fade" id="plusBtn" href="/elabo-plus-join">エルラボ＋を見てみる →</a>
+    <p class="small c fade" style="margin-top:10px">くわしい内容とお申し込みは、次のページでご確認いただけます。</p>
+    </div>
+    <a class="ato fade" href="https://columns.l-mine.com/app/">今回は、講座だけでアプリへ進む</a>
+  </div>
+</section>
+<!-- 継続サポート（1対1の月額サポート）のご案内：ファネル講座を買った方だけ。VIPの方には出さない。文と料金は elabo-plus-oto.html と同じ -->
+<section class="tsugi" id="vip" hidden>
+  <div class="wrap">
+    <p class="sen fade">ファネル講座を選んだ方へ</p>
+    <h2 class="fade">設計を、<em>一緒に</em><br>進めたい方へ</h2>
+    <div class="douga fade"><video id="vipVsl" controls playsinline preload="none" poster="assets/videos/elabo-oto-vsl-v1.jpg" aria-label="継続サポートのご案内動画（約1分40秒）"><source src="assets/videos/elabo-oto-vsl-v1.mp4" type="video/mp4"></video></div>
+    <p class="douga-n fade">2分ほどの動画です。音声つきでご覧ください。</p>
+    <p class="matsu" id="vipWait">動画を見進めると、この下にご案内が表示されます。</p>
+    <div id="vipOffer" hidden>
+    <div class="tegami fade">
+      <p>導線を描きはじめると、次に出てくるのが、こんな迷いです。</p>
+    </div>
+    <ul class="mayoi fade"><li>この順番で、合ってる？</li><li>今、何を優先する？</li><li>そもそも、それ必要？</li></ul>
+    <div class="tegami fade">
+      <p>これは理解不足ではなく、ちゃんと動き始めたから出てくる、次の悩みです。</p>
+      <p>継続サポートは、ノウハウを増やす場所ではありません。</p>
+      <p>今の状況を見ながら、次に何をするか／何をやらないかを、一緒に決めていく伴走です。</p>
+    </div>
+    <div class="plans">
+      <div class="plan fade">
+        <span class="jun">ライトプラン</span>
+        <p class="plan-c">まずは無理なく、でも一人で悩まないための伴走。</p>
+        <b>27,500<small>円／月（税込）</small></b>
+        <ul><li>個別Zoom：月2回</li><li>チャットサポート</li><li>現状整理と優先順位の決定</li><li>商品設計・販売戦略</li><li>販売導線の設計相談</li><li>LP・LINE等の添削</li></ul>
+      </div>
+      <div class="plan fade" style="--d:.12s">
+        <span class="jun">顧問プラン</span>
+        <p class="plan-c">設計から実行まで、より深く・早く進めたい方向け。</p>
+        <b>52,250<small>円／月（税込）</small></b>
+        <ul><li>個別Zoom：月4回</li><li>ライトプランの全内容</li><li>ファネル・導線の深い設計相談</li><li>商品構成・価格・オファーの改善</li><li>企画・ローンチの具体設計</li><li>事業全体の戦略パートナー</li></ul>
+      </div>
+    </div>
+    <p class="small c fade" style="margin-top:12px">どちらも、最低利用期間なし（1か月ごとの自動更新）です。</p>
+    <div class="tegami fade" style="margin-top:22px">
+      <p>このサポートは、SNSなどで公に募集していません。個別で伴走するため、受け入れられる人数にも限りがあります。</p>
+    </div>
+    <a class="btn usui fade" id="vipBtn" href="https://vjbsvali.autosns.app/addfriend/s/IbPmuXZGSW/@956nvdmi" target="_blank" rel="noopener">空き状況を確認する →</a>
+    <p class="small c fade" style="margin-top:10px">LINEで、参加審査（Zoom面談）のご予約へ進みます。<br>面談の時点で、契約や決済は発生しません。</p>
+    </div>
+    <a class="ato fade" href="https://columns.l-mine.com/app/">今回は、講座だけでアプリへ進む</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a href="/legal/privacy.html">プライバシーポリシー</a><a href="/legal/tokusho.html">特定商取引法に基づく表記</a>
+</footer>
+
+<script>
+(function(){
+  var GAS = "https://script.google.com/macros/s/AKfycbzoOGUIcrH4yOWYyC7MzhvqRdxZqhhh3svfshpSdd0ht2LVUcVQSWyZhJrAG10wVxBT/exec";
+  function $(id){ return document.getElementById(id); }
+  var NAME = {
+    'course-funnel':'ファネル設計完全マスター講座',
+    'course-hajimete-sns':'はじめてのSNSマーケティング基礎講座',
+    'course-hajimete-uriage':'はじめての売上デザイン講座',
+    'course-hajimete-shohin':'はじめての商品設計デザイン講座',
+    'course-hajimete-shukyaku':'はじめての集客商品デザイン講座'
+  };
+  var cname = NAME[TH.c] || '';
+  if (cname) $('katta').textContent = '「' + cname + '」';
+
+  /* スクロールで、ふわっと出す */
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } }); }, {threshold:.12}) : null;
+  document.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
+
+  /* アプリを更新する（buy.html の完了画面と同じ動き） */
+  if (!TH.sid){ $('sync-box').hidden = true; $('nosid-box').hidden = false; }
+  $('syncBtn').addEventListener('click', async function(){
+    var btn = this, orig = btn.textContent;
+    $('syncOk').hidden = true; $('syncNg').hidden = true;
+    btn.disabled = true; btn.textContent = '確認しています…';
+    try{
+      var r = await fetch(GAS + '?action=sync_purchase&session_id=' + encodeURIComponent(TH.sid) + '&_=' + Date.now()).then(function(x){ return x.json(); });
+      if (r && r.ok){ $('syncOk').hidden = false; btn.hidden = true; }
+      else { $('syncNg').hidden = false; $('inqEmail').value = TH.email || ''; }
+    }catch(e){ $('syncNg').hidden = false; $('inqEmail').value = TH.email || ''; }
+    btn.disabled = false; btn.textContent = orig;
+  });
+  $('contactBtn').addEventListener('click', async function(){
+    var btn = this, email = ($('inqEmail').value || TH.email || '').trim();
+    if (!email){ $('inqEmail').focus(); return; }
+    btn.disabled = true; btn.textContent = '送信しています…';
+    try{
+      var body = new URLSearchParams();
+      body.set('action', 'contact'); body.set('name', email); body.set('email', email);
+      body.set('subject', (cname || 'ご購入商品') + '：アプリ更新後も視聴できない');
+      body.set('message', '決済後に「アプリを更新する」を押しても視聴できない、とのお問い合わせです。（年末年始キャンペーン）\nセッションID: ' + (TH.sid || '不明'));
+      await fetch(GAS, { method:'POST', body: body });
+      $('inquiryOk').hidden = false; btn.hidden = true;
+    }catch(e){ btn.textContent = '送信できませんでした。時間をおいて再度お試しください'; btn.disabled = false; }
+  });
+
+  /* 出し分け：エルラボ＋＝すでにメンバーの方・VIPの方には出さない／継続サポート＝ファネル講座を買った方だけ・VIPの方には出さない。
+     メールが分からない時・確認できなかった時は、出す */
+  function show(id){
+    var sec = $(id); sec.hidden = false;
+    sec.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
+  }
+  function showPlus(){
+    if (TH.email) $('plusBtn').setAttribute('href', '/elabo-plus-join?email=' + encodeURIComponent(TH.email));
+    show('plus');
+  }
+  function dashiwake(member, vip){
+    if (!member && !vip) showPlus();
+    if (TH.c === 'course-funnel' && !vip) show('vip');
+  }
+  if (!TH.email){ dashiwake(false, false); }
+  else {
+    fetch(GAS + '?action=verify&email=' + encodeURIComponent(TH.email) + '&_=' + Date.now()).then(function(r){ return r.json(); }).then(function(d){
+      var tags = (d && d.tags || []).map(function(t){ return String(t).toLowerCase(); });
+      dashiwake(!!(d && d.ok && d.subActive), !!(d && d.ok && tags.indexOf('vip') >= 0));
+    }).catch(function(){ dashiwake(false, false); });
+  }
+  /* どちらの案内も、動画を見進めてから内容と料金を出す（elabo-plus-oto.html と同じ考え方）。
+     見ている途中に料金が目に入ると、価値が伝わる前に離れてしまうため。
+     動画を見られない人のための保険として、動画が画面に入ってから fallbackMs たつと再生していなくても出す */
+  function miseru(key, waitId, offerId){
+    var shown = false;
+    return function(why){
+      if (shown) return; shown = true;
+      var w = $(waitId); if (w) w.remove();
+      var o = $(offerId); o.hidden = false;
+      o.querySelectorAll('.fade').forEach(function(el){ io ? io.observe(el) : el.classList.add('on'); });
+      try { if (typeof gtag === 'function') gtag('event', 'camp_' + key + '_revealed', { via: why }); } catch (_) {}
+    };
+  }
+  function hoken(el, ms, reveal){
+    var timer = null;
+    function start(){ if (!timer) timer = setTimeout(function(){ reveal('timer'); }, ms); }
+    if ('IntersectionObserver' in window){
+      var o = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ start(); o.disconnect(); } }); }, { threshold: .5 });
+      o.observe(el);
+    } else { start(); }
+  }
+  /* 継続サポート（約1分40秒）：「支援の内容と料金は、この下で」の始まり＝87秒 */
+  (function(){
+    var v = $('vipVsl'), reveal = miseru('vip', 'vipWait', 'vipOffer');
+    v.addEventListener('timeupdate', function(){ if (v.currentTime >= 87) reveal('video'); });
+    v.addEventListener('ended', function(){ reveal('ended'); });
+    hoken(v, 120000, reveal);
+  })();
+  /* エルラボ＋（約3分24秒・Cloudflare Stream）：「メンバーになっても、月に何度かの勉強会と、」の始まり＝160秒。
+     再生位置は Stream の部品（sdk）で読む。部品は「動画の枠が読み込まれる前」につないでおかないと何も届かない
+     （本番の案内ページで確認ずみ）ので、枠の src は部品をつないでから入れる。部品が読めない時は、そのまま動画だけ出して保険の時間で出す */
+  (function(){
+    var f = $('plusVsl'), reveal = miseru('plus', 'plusWait', 'plusOffer'), ireta = false;
+    function ireru(){ if (ireta) return; ireta = true; f.src = f.getAttribute('data-src'); }
+    hoken(f, 215000, reveal);
+    var sc = document.createElement('script');
+    sc.src = 'https://embed.cloudflarestream.com/embed/sdk.latest.js'; sc.async = true;
+    sc.onload = function(){
+      try {
+        var pl = window.Stream(f);
+        pl.addEventListener('timeupdate', function(){ if (pl.currentTime >= 160) reveal('video'); });
+        pl.addEventListener('ended', function(){ reveal('ended'); });
+      } catch (_) {}
+      ireru();
+    };
+    sc.onerror = ireru;
+    setTimeout(ireru, 4000);
+    document.head.appendChild(sc);
+  })();
+  $('vipBtn').addEventListener('click', function(){ try { if (typeof gtag === 'function') gtag('event', 'camp_vip_click', { item: TH.c }); } catch (_) {} });
+  $('plusBtn').addEventListener('click', function(){ try { if (typeof gtag === 'function') gtag('event', 'camp_plus_click', { item: TH.c }); } catch (_) {} });
+})();
+</script>
+</body>
+</html>

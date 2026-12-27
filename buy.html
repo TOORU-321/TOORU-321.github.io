@@ -185,6 +185,7 @@
           if(NEXT){
             var u = NEXT;
             if(EMAIL){ u += (u.indexOf('?') < 0 ? '?' : '&') + 'email=' + encodeURIComponent(EMAIL); }
+            if(_lastSessionId){ u += (u.indexOf('?') < 0 ? '?' : '&') + 'sid=' + encodeURIComponent(_lastSessionId); }   // 次のページで「アプリを更新する」を押せるように
             window.location.href = u;   // 購入直後アップセル等へ
             return;
           }

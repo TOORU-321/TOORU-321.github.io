@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <script>
-    /* 10月キャンペーン期間中（日本時間 10/8 20:00〜10/12 23:59）は、特別価格のLPへ（ログインメールなどのクエリは引き継ぐ） */
+    /* 年末年始キャンペーン期間中（日本時間 2026/12/26 20:00〜2027/1/3 23:59）は、キャンペーンのページへ（ログインメールなどのクエリは引き継ぐ） */
     (function(){
       var now = Date.now();
-      if (now >= Date.parse("2026-10-08T20:00:00+09:00") && now <= Date.parse("2026-10-12T23:59:59+09:00")) location.replace("course-funnel-campaign.html" + location.search);
+      if (now >= Date.parse("2026-12-26T20:00:00+09:00") && now <= Date.parse("2027-01-03T23:59:59+09:00")) location.replace("nenmatsu-campaign.html" + location.search + "#funnel");
     })();
   </script>
   <!-- Google tag (gtag.js) -->

@@ -103,6 +103,18 @@
     ov.querySelector(".nsp-cta").addEventListener("click", function(){ snooze(item.id); });
   }
 
+  // ---- 期間限定キャンペーンのポップアップ（camp-popup.js）----
+  // 期間中だけ、ログインして中に入ったあとに専用のポップアップが出る。期間の判定も中身もあちら側。2026-12-24
+  try{
+    if(!window.LMCamp && !document.querySelector('script[data-lmcamp]')){
+      var cs = document.createElement("script");
+      cs.src = "/camp-popup.js?v=1"; cs.async = true; cs.setAttribute("data-lmcamp", "1");
+      document.head.appendChild(cs);
+    }
+  }catch(e){}
+  // このページでキャンペーンのポップアップを出した／出ているなら、お知らせのポップアップは重ねない
+  function campShown(){ try{ return !!((window.LMCamp && window.LMCamp.shown) || document.querySelector(".cmp-ov")); }catch(e){ return false; } }
+
   // ---- お知らせを取得して、ポップ対象を探す ----
   try{
     fetch(CONFIG.gasUrl + "?action=news&_=" + Date.now())
@@ -121,6 +133,7 @@
           //   window.LMQuiet はアプリ（app/index.html）が用意する。ほかのページには無いので、これまでどおり出る
           try{ if(typeof window.LMQuiet === "function" && window.LMQuiet()){ setTimeout(wait, 5000); return; } }catch(e){}
           if(snoozed(item.id) || document.querySelector(".nsp-ov")) return;
+          if(campShown()) return;
           show(item);
         }, CONFIG.showAfterSec * 1000);
       })

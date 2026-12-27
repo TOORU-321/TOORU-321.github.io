@@ -100,6 +100,18 @@
   // ★いま出す種類（ここに名前があるものだけを、同じ割合でランダムに出す）
   var ON = ["genzaichi", "michi"];
 
+  // ---- 期間限定キャンペーンのポップアップ（camp-popup.js）-------------
+  // キャンペーンの期間中は、あちらが専用のポップアップを出す。こちらは下の open() で休む。
+  // 期間の判定も中身も camp-popup.js 側にある（ここには日付を書かない）。2026-12-24
+  try {
+    if (!window.LMCamp && !document.querySelector('script[data-lmcamp]')) {
+      var cs = document.createElement("script");
+      cs.src = "/camp-popup.js?v=1"; cs.async = true; cs.setAttribute("data-lmcamp", "1");
+      document.head.appendChild(cs);
+    }
+  } catch (e) {}
+  function campOn() { try { return !!(window.LMCamp && window.LMCamp.active()); } catch (e) { return false; } }
+
   // ---- どれを出すか -------------------------------------------------
   var forced = null;
   try {
@@ -223,6 +235,7 @@
   var shown = false, done = false;
   function open() {
     if (shown) return;
+    if (!forced && campOn()) { shown = true; unbindTriggers(); return; }   // キャンペーン中は休む（数にも入れない）
     shown = true;
     document.body.appendChild(overlay);
     void overlay.offsetWidth;   // 強制リフロー：初期状態(透明・下)を確定させてからアニメを発火
