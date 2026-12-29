@@ -419,9 +419,10 @@ body{
     inset 0 0 0 1px rgba(231,205,147,.08),
     inset 0 0 80px rgba(0,0,0,.30),
     0 0 80px rgba(0,0,0,.42);
+  opacity:0;   /* ふだんは開いた状態。閉じた姿はアニメの中だけ＝アニメが動かない端末でも画面をふさがない */
   animation-duration:1.28s;
   animation-timing-function:cubic-bezier(.76,0,.24,1);
-  animation-fill-mode:forwards;
+  animation-fill-mode:both;
   will-change:transform,opacity;
 }
 #library:not([hidden])::before{
@@ -431,6 +432,7 @@ body{
     inset -18px 0 30px rgba(0,0,0,.28),
     inset 0 0 0 1px rgba(231,205,147,.07),
     18px 0 38px rgba(0,0,0,.30);
+  transform:translateX(-103%);
   animation-name:lmDoorLeft;
 }
 #library:not([hidden])::after{
@@ -440,6 +442,7 @@ body{
     inset 18px 0 30px rgba(0,0,0,.28),
     inset 0 0 0 1px rgba(231,205,147,.07),
     -18px 0 38px rgba(0,0,0,.30);
+  transform:translateX(103%);
   animation-name:lmDoorRight;
 }
 @keyframes lmDoorLeft{
@@ -454,6 +457,9 @@ body{
   76%{opacity:1}
   100%{transform:translateX(103%);opacity:0}
 }
+/* 保険：入室から少し経ったら扉そのものを消す（アニメが途中で止まる端末でも中が見える） */
+#library.doors-done::before,
+#library.doors-done::after{display:none!important}
 #library:not([hidden]) .appbar,
 #library:not([hidden]) .library-hero,
 #library:not([hidden]) .vlayout{
@@ -2289,7 +2295,7 @@ const platLabel    = { vimeo:"Vimeo", youtube:"YouTube", drive:"動画", cloudfl
 // スプシに貼るURLがフル形式なら各動画から自動取得するので、これは「UIDだけ貼った時」の予備。
 const CF_SUB       = "640z7yea5jqzy33p";
 function cfBase(v){ const s = (v && v.sub) || CF_SUB; return s ? ("https://customer-" + s + ".cloudflarestream.com") : "https://iframe.videodelivery.net"; }
-const APP_VERSION  = "1.6.9";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
+const APP_VERSION  = "1.6.10";   // アプリのバージョン（メジャー.マイナー.パッチ）。大きな更新→左、小さな改善→右を上げる
 
 /* ===== ランク（積み上げ式）：上位は下位の動画も視聴可 ===== */
 const RANK = { guest:0, free:1, plus:2, support:3 };
@@ -2776,7 +2782,11 @@ function enterLibrary(withIntro){
   // ★表示は即座に切り替える（GAS応答を待たない）。メンテナンス確認は裏で行い、
   //   本当にオンだった場合だけ後から画面を差し替える＝低速回線でもログイン画面に固まらせない。
   document.getElementById("entry").hidden   = true;
-  document.getElementById("library").hidden = false;
+  const _lib = document.getElementById("library");
+  if(_lib.hidden) _lib.classList.remove("doors-done");   // 入り直した時だけ、扉の演出をもう一度
+  _lib.hidden = false;
+  clearTimeout(enterLibrary._doorT);
+  enterLibrary._doorT = setTimeout(function(){ _lib.classList.add("doors-done"); }, 2600);   // 扉が開かない端末への保険
   loadWatched();
   if(withIntro) playIntro();
   // スマホ：まだ動画を選んでいなければ、コース一覧のドロワーを開いて見せる
