@@ -19,6 +19,14 @@
 <meta name="description" content="SNSマーケに「正解」はありません。あるのは「あなたがどっちのタイプか」だけ。10問・約1分の無料診断。">
 <title>あなたはどっちのタイプ？｜SNSの伝わり方タイプ診断</title>
 <link rel="icon" href="../shindan-5day/assets/favicon.svg" type="image/svg+xml">
+<!-- Google tag (gtag.js)：ほかのLPと同じ。本番ドメインだけ数える -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TLV00VTDZL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  if (/(^|\.)l-mine\.com$/.test(location.hostname)) gtag('config', 'G-TLV00VTDZL');
+</script>
 <link rel="preload" as="image" href="img/hero-tall.webp" media="(max-width:699px)">
 <link rel="preload" as="image" href="img/hero-wide.webp" media="(min-width:700px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -795,6 +803,8 @@ var HINT = { 0:"ぱっと思ったほうで大丈夫です", 5:"半分までき�
 
 /* ══════════════════════════════════════════ */
 var $ = function(id){ return document.getElementById(id); };
+/* 導線の数を数える（GA4）：type_start＝診断をはじめた／type_result＝結果まで出た／type_lead＝メール登録できた／type_intro_play＝案内動画を再生 */
+var ev = function(name, p){ try{ if(typeof gtag === "function"){ gtag("event", name, p || {}); } }catch(_){} };
 var i = 0, ans = [], dir = 1, busy = false;
 var CALM = false;
 try{ CALM = window.matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(_e){}
@@ -863,6 +873,7 @@ function finish(){
   var aPct = Math.round((100 - bPct) * 10) / 10;
   // 3択にしたので、答えは5％きざみで動く。6対4まで（40〜60％）は「両利き型」、7対3からタイプを分ける
   var key = (aPct > 60) ? "rapport" : (aPct < 40) ? "signal" : "both";
+  ev("type_result", { type_key: key });
   var T = TYPES[key];
 
   $("rEn").textContent      = T.en;
@@ -957,6 +968,7 @@ for(var si=0; si<starts.length; si++){
     if(v && !v.paused){ v.pause(); }
     $("open").hidden = true;
     $("quiz").hidden = false;
+    ev("type_start");
     document.body.className = "";
     i = 0; ans = []; dir = 1;
     render();
@@ -1018,7 +1030,9 @@ if(!io){
     var p = v.play();
     if(p && p.catch){ p.catch(function(){}); }
   });
+  var played = false;
   v.addEventListener("play", function(){
+    if(!played){ played = true; ev("type_intro_play"); }
     v.controls = true;
     if(box.className.indexOf("playing") < 0){ box.className += " playing"; }
   });
@@ -1087,6 +1101,7 @@ $("form").addEventListener("submit", function(e){
   .then(function(r){ return r.json(); })
   .then(function(res){
     if(res && res.ok && res.sent !== false){
+      ev("type_lead", { type_key: window.LM_TYPE.key });
       done("メールをお送りしました。<br>届いていないときは、迷惑メールもご確認ください。");
     }else if(res && res.ok && res.reason === "recent"){
       done("すでにお送りしています。<br>さきほどのメールをご確認ください。");
