@@ -156,6 +156,9 @@ html.lin{overflow:hidden}
       <p class="small" style="margin-top:16px">生放送ではありません。登録したら、すぐに、いつでも見られます。</p>
 
       <form id="f" novalidate>
+        <!-- タイプ診断から来た人にだけ出す（utm_source=shindan_type）。もう一度入れてもらう理由を先に言う -->
+        <p class="small" id="fromType" hidden style="margin:0 0 12px">タイプ診断から来てくださった方へ。<br>診断で使ったメールアドレスを、もう一度入れてください。同じアドレスで大丈夫です。</p>
+        <script>try{ if(/[?&]utm_source=shindan_type(&|$)/.test(location.search)){ document.getElementById('fromType').hidden = false; } }catch(_){}</script>
         <label for="em">メールアドレス</label>
         <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
         <button class="btn" id="go" type="submit">15分の動画を見る</button>
